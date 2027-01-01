@@ -19,7 +19,7 @@ export function StudioSteps() {
   const pathname = usePathname().replace(/^\/(id|en)(?=\/|$)/, "");
   const hasPhotos = useStudio((s) => s.photos.length > 0);
   return (
-    <nav aria-label={t("Studio steps")} className="mx-auto mb-2 w-full lg:mb-4 max-w-md px-4">
+    <nav aria-label={t("Studio steps")} className={cn("mx-auto mb-2 w-full max-w-md px-4 lg:mb-4", /camera|editor/.test(pathname) && "short:hidden")}>
       <ol className="flex items-center gap-2 text-sm font-semibold">
         {steps.map((step, i) => {
           const current = step.paths.includes(pathname);

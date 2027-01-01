@@ -40,6 +40,9 @@
   color-scheme: dark;
 }
 
+/* A phone held sideways: room beside things, but hardly any above or below. */
+@custom-variant short (@media (max-height: 32rem) and (min-width: 36rem) and (max-width: 63.99rem));
+
 @theme inline {
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);

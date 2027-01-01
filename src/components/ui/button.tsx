@@ -18,6 +18,8 @@ const buttonVariants = cva(
         md: "h-11 rounded-control px-4 text-[0.95rem]",
         lg: "h-14 rounded-[1.15rem] px-7 text-lg",
         icon: "size-11 rounded-control text-lg",
+        /** Shares a bar at the bottom of a phone screen with other buttons. */
+        bar: "h-11 flex-1 rounded-control px-4 text-[0.95rem] max-[23rem]:gap-1.5 max-[23rem]:px-2 max-[21rem]:[&_svg]:hidden lg:flex-none",
       },
     },
     defaultVariants: { variant: "primary", size: "md" },

@@ -26,7 +26,7 @@ export function Segmented<T extends string>({
       onValueChange={(v) => onChange(v as T)}
       disabled={disabled}
       orientation="horizontal"
-      className={cn("flex rounded-control bg-ink/8 p-1", className)}
+      className={cn("flex flex-wrap rounded-control bg-ink/8 p-1", className)}
     >
       {options.map((option) => (
         <RadioGroup.Item

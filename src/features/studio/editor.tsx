@@ -78,7 +78,9 @@ export function Editor({ save, qr }: { save: React.ReactNode; qr: React.ReactNod
   return (
     <div
       className={cn(
-        "mx-auto grid max-w-7xl grid-cols-1 gap-3 px-3 pb-[calc(4.75rem+env(safe-area-inset-bottom))] max-lg:h-[calc(100dvh-8.5rem)] max-lg:min-h-[27rem] sm:px-4 lg:h-[calc(100dvh-10.5rem)] lg:min-h-[34rem] lg:gap-4 lg:grid-cols-[5.5rem_minmax(0,1fr)_23rem] lg:pb-4",
+        "mx-auto grid max-w-7xl grid-cols-1 gap-3 px-3 pb-[calc(4.75rem+env(safe-area-inset-bottom))] max-lg:h-[calc(100dvh-8.5rem)] max-lg:min-h-[27rem] sm:px-4 lg:h-[calc(100dvh-10.5rem)] lg:min-h-[26rem] lg:gap-4 lg:grid-cols-[5.5rem_minmax(0,1fr)_23rem] lg:pb-4",
+        "short:h-[calc(100dvh-5.25rem)] short:min-h-0 short:grid-rows-1 short:pb-[calc(3.75rem+env(safe-area-inset-bottom))]",
+        !folded && "short:grid-cols-[minmax(0,1fr)_min(20rem,44vw)]",
         folded ? "max-lg:grid-rows-[minmax(0,1fr)]" : "max-lg:grid-rows-[minmax(0,1fr)_34dvh]",
       )}
     >
@@ -98,7 +100,7 @@ export function Editor({ save, qr }: { save: React.ReactNode; qr: React.ReactNod
               setToolId(id);
             }}
             className={cn(
-              "grid min-w-0 flex-1 justify-items-center gap-1 rounded-control px-1 py-2.5 text-xs font-semibold text-ink-soft transition-colors hover:bg-iris-soft lg:py-3",
+              "grid min-w-0 flex-1 justify-items-center gap-1 rounded-control px-0.5 py-2.5 text-xs font-semibold text-ink-soft transition-colors hover:bg-iris-soft max-[22rem]:text-[0.65rem] max-[18.5rem]:px-0 max-[18.5rem]:tracking-tighter lg:py-[clamp(0.25rem,1.4dvh,0.75rem)] short:flex short:items-center short:justify-center short:gap-2 short:py-3",
               id === toolId && "bg-iris-soft text-iris",
             )}
           >

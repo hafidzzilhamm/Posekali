@@ -8,8 +8,8 @@ export default async function NotFound() {
   return (
     <>
       <SiteHeader />
-      <main className="grid min-h-dvh place-content-center justify-items-center gap-5 px-5 text-center">
-        <h1 className="display text-5xl">{t("Page not found")}</h1>
+      <main className="grid min-h-dvh grid-cols-1 place-content-center justify-items-center gap-5 px-5 text-center">
+        <h1 className="display text-4xl sm:text-5xl">{t("Page not found")}</h1>
         <p className="text-ink-soft">{t("The link is wrong, or the page has moved.")}</p>
         <Button asChild>
           <Link href="/studio">{t("Go to the studio")}</Link>

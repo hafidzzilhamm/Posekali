@@ -99,18 +99,18 @@ export function StyleStudio() {
       </section>
 
       <div className="glass-solid fixed inset-x-0 bottom-0 z-30 border-x-0 border-b-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:col-start-2 lg:rounded-panel lg:border lg:p-4">
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <p className="mr-auto hidden pl-2 text-ink-soft lg:block">
             {hasPhotos
               ? t("{count} of {slots} photos ready", { count: photos.length, slots })
               : t("This layout needs {slots} photos", { slots })}
           </p>
-          <Button asChild variant="glass" className="flex-1 lg:flex-none">
+          <Button asChild variant="glass" size="bar">
             <Link href="/studio/upload">
               <Images /> {t("Upload photos")}
             </Link>
           </Button>
-          <Button asChild className="flex-1 lg:flex-none">
+          <Button asChild size="bar">
             {photos.length >= slots ? (
               <Link href="/studio/editor">{t("Finish strip")}</Link>
             ) : (

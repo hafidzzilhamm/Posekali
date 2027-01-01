@@ -14,7 +14,7 @@ export async function SiteFooter() {
   const t = await getT();
   return (
     <footer className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-4 px-5 pt-16 pb-10">
-      <div className="mr-auto flex items-center gap-2">
+      <div className="mr-auto flex">
         <Logo />
       </div>
       <nav aria-label={t("Footer")} className="-mx-2.5 flex flex-wrap">

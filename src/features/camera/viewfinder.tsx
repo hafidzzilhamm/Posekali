@@ -34,7 +34,7 @@ export function Viewfinder({
 
   return (
     <div
-      className="relative grid max-h-[62dvh] min-h-80 w-full place-items-center overflow-hidden rounded-[1.25rem] bg-[#171a38] text-white [container-type:size] sm:h-[min(62dvh,44rem)]"
+      className="relative grid max-h-[62dvh] min-h-80 w-full place-items-center overflow-hidden rounded-[1.25rem] bg-[#171a38] text-white [container-type:size] sm:h-[min(62dvh,44rem)] short:h-[calc(100dvh-7rem)] short:max-h-none short:min-h-0"
       style={{ aspectRatio: aspect }}
     >
       <div
@@ -134,7 +134,7 @@ function CameraGate({ problem, onStart }: { problem: keyof typeof cameraHelp | n
   const Icon = problem ? CameraOff : Camera;
   return (
     <div role={problem ? "alert" : undefined} className="grid max-w-md justify-items-center gap-3">
-      <span className="grid size-16 place-items-center rounded-full bg-white/12">
+      <span className="grid size-16 place-items-center rounded-full bg-white/12 short:hidden">
         <Icon className="size-7" />
       </span>
       <h1 className="text-2xl font-bold">{t(help ? help.title : "The camera is off")}</h1>

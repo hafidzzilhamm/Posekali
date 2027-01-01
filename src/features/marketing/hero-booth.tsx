@@ -41,7 +41,7 @@ export function HeroBooth() {
               aria-pressed={c.id === choice.id}
               onClick={() => setChoice(c)}
               className={cn(
-                "h-11 rounded-control px-3.5 text-left font-semibold transition-colors hover:bg-iris-soft",
+                "h-11 rounded-control px-3.5 text-left font-semibold transition-colors hover:bg-iris-soft max-[23rem]:px-2",
                 c.id === choice.id && "bg-ink text-canvas hover:bg-ink",
               )}
             >
@@ -49,12 +49,12 @@ export function HeroBooth() {
             </button>
           ))}
         </fieldset>
-        <Button asChild variant="glass" className="mt-3">
+        <Button asChild variant="glass" className="mt-3 h-auto min-h-11 px-2 py-2 text-center leading-tight whitespace-normal">
           <Link href={studioHref({ styleId: choice.id, frameId: design.frameId })}>{t("Use this style")}</Link>
         </Button>
       </div>
 
-      <div className="col-start-2 row-start-1 w-[10.5rem] sm:w-[12.5rem]">
+      <div className="col-start-2 row-start-1 w-[min(10.5rem,42vw)] sm:w-[12.5rem]">
         {/* The slot, then a window that hides the part of the strip still inside the machine. */}
         <div className="relative z-10 h-4 rounded-full bg-[#171a38] shadow-[inset_0_3px_6px_rgb(0_0_0/0.6)] dark:bg-black" />
         <div className="-mx-4 -mt-2 -mb-12 overflow-hidden px-4 pb-12">

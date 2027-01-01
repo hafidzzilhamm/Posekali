@@ -94,14 +94,14 @@ export function UploadStudio() {
         </StripStage>
       </aside>
 
-      <div className="glass-solid fixed inset-x-0 bottom-0 z-30 flex gap-2.5 border-x-0 border-b-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:col-start-2 lg:flex-col lg:rounded-panel lg:border">
-        <Button asChild variant="glass" className="flex-1 lg:flex-none">
+      <div className="glass-solid fixed inset-x-0 bottom-0 z-30 flex flex-wrap gap-2.5 border-x-0 border-b-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:col-start-2 lg:flex-col lg:rounded-panel lg:border">
+        <Button asChild variant="glass" size="bar">
           <Link href="/studio/camera">
             <Camera /> {missing > 0 && photos.length > 0 ? t("Take the other {n}", { n: missing }) : t("Use the camera")}
           </Link>
         </Button>
         {photos.length > 0 && (
-          <Button asChild className="flex-1 lg:flex-none">
+          <Button asChild size="bar">
             <Link href="/studio/editor">
               {t("Finish strip")} <ArrowRight />
             </Link>

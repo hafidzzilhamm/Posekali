@@ -17,7 +17,7 @@ async function Dashboard() {
   return (
     <>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <h1 className="display text-4xl break-words sm:text-5xl">{t("Hi, {name}", { name: user.name })}</h1>
+        <h1 className="display min-w-0 text-4xl wrap-anywhere sm:text-5xl">{t("Hi, {name}", { name: user.name })}</h1>
         <div className="flex gap-2">
           <Button asChild variant="glass">
             <Link href="/settings">{t("Settings")}</Link>

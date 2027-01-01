@@ -127,7 +127,7 @@ export function LetteringPicker({ value, onChange, className }: Picker<Lettering
           aria-pressed={value === l.id}
           onClick={() => onChange(l.id)}
           className={cn(
-            "h-12 truncate rounded-control border px-3 text-lg transition-colors hover:bg-iris-soft",
+            "h-12 truncate rounded-control border px-3 text-lg transition-colors max-[23rem]:px-1.5 max-[23rem]:text-base max-[18.5rem]:text-sm hover:bg-iris-soft",
             value === l.id && "border-transparent bg-iris-soft text-iris ring-2 ring-iris",
           )}
           style={{ fontFamily: `var(${l.cssVar})`, fontWeight: l.weight }}
