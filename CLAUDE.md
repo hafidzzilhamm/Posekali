@@ -4,7 +4,7 @@
 
 Build a modern, premium, browser-based online photobooth application.
 
-Working brand name: [NAMA BRAND]
+Brand name: Posekali
 
 The application allows users to capture photos directly using their device camera or upload photos from their gallery.
 

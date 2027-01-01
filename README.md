@@ -1,8 +1,8 @@
-# Booth
+# Posekali
 
 An online photobooth that runs in the browser. Take photos with your camera or upload them, pick a style, edit the strip, and download a print-ready PNG or JPEG.
 
-The product spec is in [CLAUDE.md](CLAUDE.md). "Booth" is a working name; change it in `src/config/site.ts`.
+The product spec is in [CLAUDE.md](CLAUDE.md). The brand name is set in `src/config/site.ts`.
 
 ## Run it
 
@@ -53,6 +53,8 @@ src/
 ```
 
 - **One renderer.** `renderStrip()` in `features/photobooth/render.ts` draws every preview, template, and download, so a preview can't differ from the file. Coordinates are print pixels at 300 dpi.
+- **Objects are data.** Stickers and text are entries in `design.items`, and their order is the layer order. The canvas draws them; `item-layer.tsx` only adds transparent handles on top for dragging and keys. That is why there is no canvas library.
+- **Undo keeps snapshots.** Every edit in `studio/store.ts` goes through `change()`, which records the design and the photo list. A drag or a slide is one step. History lasts while the editor is open.
 - **A design is plain JSON** (`Design` in `styles.ts`), separate from the photos. Frames only fill in its values, which is how styles can be mixed, shared as links, and later saved as a database row.
 - **Guest photos stay local.** The draft lives in IndexedDB. Uploads are re-encoded in the browser, which also strips location metadata. Nothing is sent to a server.
 - **Supabase is server-only.** Login runs in server actions, and the session is in httpOnly cookies that page scripts can't read. `proxy.ts` only refreshes the session; access is checked next to the data with `requireUser()`.
@@ -65,6 +67,6 @@ src/
 | --- | --- |
 | 1. Setup, design system, landing, auth, dashboard | Done |
 | 2. Camera, upload, capture flow, layouts | Done |
-| 3. Editor | Frames, paper, filters, caption, date, crop, rotate, and flip work. To do: undo and redo, adjustment sliders, free text, and movable stickers with layers |
+| 3. Editor | Done. Frames, paper, filters, brightness, contrast, saturation, temperature, borders, movable stickers and text with layers, caption, date, crop, rotate, flip, undo, redo, and reset |
 | 4. Export and saving | PNG and JPEG download at 300 or 600 dpi works. To do: two-up print sheet, `/projects`, and saving to Supabase |
 | 5. Extras, performance, deployment | To do |

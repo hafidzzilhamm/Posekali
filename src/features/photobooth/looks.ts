@@ -29,15 +29,37 @@ export function getLook(id: LookId): Look {
   return looks.find((l) => l.id === id) ?? looks[0];
 }
 
-/** Applies the look to RGBA pixels in place. Pixel maths, because Safari lacks ctx.filter. */
-export function applyLook(data: Uint8ClampedArray, look: Look) {
-  const { saturation: s, contrast, tint, fade } = look;
+/** Manual corrections on top of the filter, each from -100 to 100. */
+export type Adjust = { brightness: number; contrast: number; saturation: number; temperature: number };
 
-  // Contrast, tint and fade depend on one channel at a time, so they fit in lookup tables.
-  const tables = tint.map((t) =>
+export const noAdjust: Adjust = { brightness: 0, contrast: 0, saturation: 0, temperature: 0 };
+
+export const adjustments: readonly { key: keyof Adjust; name: string }[] = [
+  { key: "brightness", name: "Brightness" },
+  { key: "contrast", name: "Contrast" },
+  { key: "saturation", name: "Saturation" },
+  { key: "temperature", name: "Temperature" },
+];
+
+export function isUntouched(look: Look, adjust: Adjust) {
+  return look.id === "none" && adjustments.every(({ key }) => adjust[key] === 0);
+}
+
+/** Applies corrections, then the look, to RGBA pixels in place. Safari lacks ctx.filter. */
+export function applyLook(data: Uint8ClampedArray, look: Look, adjust: Adjust = noAdjust) {
+  if (isUntouched(look, adjust)) return;
+  const saturation = look.saturation * (1 + adjust.saturation / 100);
+  const gain = 1 + adjust.brightness / 150;
+  const punch = 1 + adjust.contrast / 130;
+  const warmth = adjust.temperature * 0.38;
+  const shift = [warmth, warmth * 0.12, -warmth];
+
+  // Everything except saturation depends on one channel at a time, so it fits in lookup tables.
+  const tables = look.tint.map((tint, channel) =>
     Uint8ClampedArray.from({ length: 256 }, (_, v) => {
-      const c = clamp((v - 128) * contrast + 128 + t, 0, 255);
-      return fade + (c * (255 - fade)) / 255;
+      const corrected = clamp((v * gain - 128) * punch + 128 + shift[channel], 0, 255);
+      const c = clamp((corrected - 128) * look.contrast + 128 + tint, 0, 255);
+      return look.fade + (c * (255 - look.fade)) / 255;
     }),
   );
 
@@ -46,8 +68,8 @@ export function applyLook(data: Uint8ClampedArray, look: Look) {
     const g = data[i + 1];
     const b = data[i + 2];
     const luma = 0.299 * r + 0.587 * g + 0.114 * b;
-    data[i] = tables[0][clamp(luma + (r - luma) * s, 0, 255) | 0];
-    data[i + 1] = tables[1][clamp(luma + (g - luma) * s, 0, 255) | 0];
-    data[i + 2] = tables[2][clamp(luma + (b - luma) * s, 0, 255) | 0];
+    data[i] = tables[0][clamp(luma + (r - luma) * saturation, 0, 255) | 0];
+    data[i + 1] = tables[1][clamp(luma + (g - luma) * saturation, 0, 255) | 0];
+    data[i + 2] = tables[2][clamp(luma + (b - luma) * saturation, 0, 255) | 0];
   }
 }

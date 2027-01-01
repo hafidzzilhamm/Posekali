@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FlipHorizontal2, RotateCcw, RotateCw } from "lucide-react";
+import { CaretsToAxisDashedVertical, RotateCcw, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
@@ -107,7 +107,7 @@ function CropEditor({ photo, index, onDone }: { photo: Photo; index: number; onD
           aria-pressed={crop.flip}
           onClick={() => setCrop((c) => ({ ...c, flip: !c.flip }))}
         >
-          <FlipHorizontal2 />
+          <CaretsToAxisDashedVertical />
         </Button>
         <Button variant="ghost" onClick={() => setCrop(defaultCrop)}>
           Reset

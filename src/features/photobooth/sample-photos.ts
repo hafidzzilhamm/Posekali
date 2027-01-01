@@ -135,21 +135,9 @@ function drawPaw(ctx: Ctx, paw: Actor["paw"], coat: (typeof coats)["cat"], side:
   ellipse(ctx, x, y + 8, 18, 15, "#ffb0b8");
 }
 
-function drawActor(ctx: Ctx, actor: Actor, side: number) {
+/** The head alone, centred on the origin and about 200 units in radius. */
+export function drawHead(ctx: Ctx, actor: Pick<Actor, "kind" | "eyes" | "mouth" | "hat">) {
   const coat = coats[actor.kind];
-  ctx.save();
-  ctx.translate(actor.x, actor.y);
-  ctx.scale(actor.size, actor.size);
-
-  // Shoulders
-  ctx.fillStyle = coat.shirt;
-  ctx.beginPath();
-  ctx.roundRect(-190, 170, 380, 620, 130);
-  ctx.fill();
-  ellipse(ctx, 0, 190, 84, 44, coat.light);
-
-  ctx.save();
-  ctx.rotate(actor.tilt);
   if (actor.kind === "cat") {
     for (const s of [-1, 1]) {
       path(ctx, [[s * 52, -128], [s * 142, -214], [s * 156, -62]], coat.fur);
@@ -184,6 +172,24 @@ function drawActor(ctx: Ctx, actor: Actor, side: number) {
   drawMouth(ctx, actor.mouth);
   ellipse(ctx, 0, 28, actor.kind === "dog" ? 25 : 16, actor.kind === "dog" ? 18 : 12, actor.kind === "dog" ? LINE : "#e5657f");
   drawHat(ctx, actor.hat);
+}
+
+function drawActor(ctx: Ctx, actor: Actor, side: number) {
+  const coat = coats[actor.kind];
+  ctx.save();
+  ctx.translate(actor.x, actor.y);
+  ctx.scale(actor.size, actor.size);
+
+  // Shoulders
+  ctx.fillStyle = coat.shirt;
+  ctx.beginPath();
+  ctx.roundRect(-190, 170, 380, 620, 130);
+  ctx.fill();
+  ellipse(ctx, 0, 190, 84, 44, coat.light);
+
+  ctx.save();
+  ctx.rotate(actor.tilt);
+  drawHead(ctx, actor);
   ctx.restore();
 
   drawPaw(ctx, actor.paw, coat, side);

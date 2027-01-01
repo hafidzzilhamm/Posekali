@@ -2,8 +2,10 @@ import { drawCropped, type Crop } from "./crop";
 import { getDecor } from "./decor";
 import { FOOTER, getLayout, slotRects, type Rect } from "./layouts";
 import { getLettering, type Families } from "./lettering";
-import { applyLook, getLook, type Look } from "./looks";
-import { paintPaper, resolvePaper } from "./papers";
+import { drawItem } from "./items";
+import { applyLook, getLook, isUntouched, type Adjust, type Look } from "./looks";
+import { inkFor, paintPaper, resolvePaper } from "./papers";
+import { glow } from "./shapes";
 import type { Design } from "./styles";
 
 export type RenderPhoto = { image: CanvasImageSource; w: number; h: number; crop: Crop };
@@ -46,19 +48,41 @@ function getGrainTile() {
   return grainTile;
 }
 
-function drawPhoto(ctx: Ctx, photo: RenderPhoto, rect: Rect, look: Look, scale: number) {
-  const canvas = createCanvas(rect.w * scale, rect.h * scale);
-  const size = { w: canvas.width, h: canvas.height };
-  const slot = context(canvas, { willReadFrequently: look.id !== "none" });
-  slot.imageSmoothingQuality = "high";
-  drawCropped(slot, photo.image, { w: photo.w, h: photo.h }, size, photo.crop);
+type SlotCache = { key: string; image: CanvasImageSource; canvas: HTMLCanvasElement };
 
-  if (look.id !== "none") {
-    const pixels = slot.getImageData(0, 0, size.w, size.h);
-    applyLook(pixels.data, look);
+/** Developed photos per target canvas, so dragging a sticker doesn't filter every photo again. */
+const developed = new WeakMap<HTMLCanvasElement, SlotCache[]>();
+
+function developPhoto(photo: RenderPhoto, size: { w: number; h: number }, look: Look, adjust: Adjust) {
+  const canvas = createCanvas(size.w, size.h);
+  const untouched = isUntouched(look, adjust);
+  const slot = context(canvas, { willReadFrequently: !untouched });
+  slot.imageSmoothingQuality = "high";
+  drawCropped(slot, photo.image, { w: photo.w, h: photo.h }, { w: canvas.width, h: canvas.height }, photo.crop);
+  if (!untouched) {
+    const pixels = slot.getImageData(0, 0, canvas.width, canvas.height);
+    applyLook(pixels.data, look, adjust);
     slot.putImageData(pixels, 0, 0);
   }
-  ctx.drawImage(canvas, rect.x, rect.y, rect.w, rect.h);
+  return canvas;
+}
+
+function drawPhoto(
+  ctx: Ctx,
+  photo: RenderPhoto,
+  rect: Rect,
+  { look, adjust, scale, index }: { look: Look; adjust: Adjust; scale: number; index: number },
+) {
+  const size = { w: Math.round(rect.w * scale), h: Math.round(rect.h * scale) };
+  const key = JSON.stringify([size, look.id, adjust, photo.crop]);
+  const slots = developed.get(ctx.canvas) ?? [];
+  let entry = slots[index];
+  if (entry?.key !== key || entry.image !== photo.image) {
+    entry = { key, image: photo.image, canvas: developPhoto(photo, size, look, adjust) };
+    slots[index] = entry;
+    developed.set(ctx.canvas, slots);
+  }
+  ctx.drawImage(entry.canvas, rect.x, rect.y, rect.w, rect.h);
 
   if (look.grain) {
     const pattern = ctx.createPattern(getGrainTile(), "repeat");
@@ -82,8 +106,7 @@ function drawStamp(ctx: Ctx, rect: Rect, date: Date, family: string) {
   ctx.textAlign = "right";
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = "#ff8420";
-  ctx.shadowColor = "rgba(110, 20, 0, 0.75)";
-  ctx.shadowBlur = 5;
+  glow(ctx, "rgba(110, 20, 0, 0.75)", 6);
   const text = `'${two(date.getFullYear() % 100)} ${two(date.getMonth() + 1)} ${two(date.getDate())}`;
   ctx.fillText(text, rect.x + rect.w - 22, rect.y + rect.h - 20);
   ctx.restore();
@@ -98,9 +121,9 @@ function drawFooter(ctx: Ctx, input: RenderInput, w: number, h: number, ink: str
   const lettering = getLettering(design.lettering);
   const maxWidth = w - 90;
   const fit = (text: string, size: number) => {
-    ctx.font = `${lettering.weight} ${size}px ${families.caption}`;
+    ctx.font = `${lettering.weight} ${size}px ${families[design.lettering]}`;
     const width = ctx.measureText(text).width;
-    if (width > maxWidth) ctx.font = `${lettering.weight} ${(size * maxWidth) / width}px ${families.caption}`;
+    if (width > maxWidth) ctx.font = `${lettering.weight} ${(size * maxWidth) / width}px ${families[design.lettering]}`;
   };
 
   ctx.fillStyle = ink;
@@ -145,11 +168,20 @@ export function renderStrip(canvas: HTMLCanvasElement, input: RenderInput, scale
     ctx.roundRect(rect.x, rect.y, rect.w, rect.h, design.radius);
     ctx.clip();
     if (photo) {
-      drawPhoto(ctx, photo, rect, look, scale);
+      drawPhoto(ctx, photo, rect, { look, adjust: design.adjust, scale, index: i });
     } else {
       ctx.globalAlpha = 0.12;
       ctx.fillStyle = paper.ink;
       ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+      ctx.globalAlpha = 1;
+    }
+    if (design.border.width) {
+      // Half of the stroke falls outside the clip.
+      ctx.beginPath();
+      ctx.roundRect(rect.x, rect.y, rect.w, rect.h, design.radius);
+      ctx.lineWidth = design.border.width * 2;
+      ctx.strokeStyle = design.border.color;
+      ctx.stroke();
     }
     ctx.restore();
   });
@@ -162,6 +194,10 @@ export function renderStrip(canvas: HTMLCanvasElement, input: RenderInput, scale
     drawStamp(ctx, slots[slots.length - 1], input.takenAt, input.families.stamp);
   }
   drawFooter(ctx, input, w, h, paper.ink);
+
+  for (const item of design.items) {
+    drawItem(ctx, item, { w, h }, input.families, item.kind === "text" ? inkFor(item.color) : "");
+  }
 }
 
 export type ExportFormat = "png" | "jpeg";

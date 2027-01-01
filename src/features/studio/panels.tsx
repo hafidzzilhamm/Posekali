@@ -1,26 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { Field } from "@/components/ui/field";
-import { Segmented } from "@/components/ui/segmented";
+import { Button } from "@/components/ui/button";
+import { ColorPicker, inkColors } from "@/components/ui/color-picker";
 import { Slider } from "@/components/ui/slider";
-import { CAPTION_MAX } from "@/features/photobooth/design-query";
 import { SPACING } from "@/features/photobooth/layouts";
-import { DecorPicker, LayoutPicker, LetteringPicker, LookPicker, PaperPicker } from "@/features/photobooth/pickers";
-import { styles, type DateMode } from "@/features/photobooth/styles";
+import { adjustments, noAdjust } from "@/features/photobooth/looks";
+import { DecorPicker, LayoutPicker, LookPicker, PaperPicker } from "@/features/photobooth/pickers";
+import { styles } from "@/features/photobooth/styles";
 import { cn } from "@/lib/utils";
 import { FramePicker } from "./frame-picker";
+import { Group } from "./group";
 import { PhotoList } from "./photo-list";
 import { useStudio } from "./store";
-
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="mb-6 last:mb-0">
-      <h2 className="mb-2.5 font-bold">{title}</h2>
-      {children}
-    </div>
-  );
-}
 
 export function StylePanel() {
   const styleId = useStudio((s) => s.design.styleId);
@@ -70,6 +62,22 @@ export function LayoutPanel() {
             onChange={(spacing) => setDesign({ spacing })}
           />
           <Slider label="Round corners" value={design.radius} min={0} max={80} onChange={(radius) => setDesign({ radius })} />
+          <Slider
+            label="Border"
+            value={design.border.width}
+            min={0}
+            max={30}
+            format={(v) => (v ? String(v) : "Off")}
+            onChange={(width) => setDesign({ border: { ...design.border, width } })}
+          />
+          {design.border.width > 0 && (
+            <ColorPicker
+              label="Border color"
+              value={design.border.color}
+              colors={inkColors}
+              onChange={(color) => setDesign({ border: { ...design.border, color } })}
+            />
+          )}
         </div>
       </Group>
     </>
@@ -91,14 +99,37 @@ export function PhotosPanel() {
   );
 }
 
+const signed = (value: number) => (value > 0 ? `+${value}` : String(value));
+
 export function FilterPanel() {
-  const look = useStudio((s) => s.design.look);
+  const { look, adjust } = useStudio((s) => s.design);
   const setDesign = useStudio((s) => s.setDesign);
   const photo = useStudio((s) => s.photos[0]);
+  const adjusted = adjustments.some(({ key }) => adjust[key] !== 0);
   return (
-    <Group title="Filter">
-      <LookPicker value={look} onChange={(value) => setDesign({ look: value })} photo={photo} />
-    </Group>
+    <>
+      <Group title="Filter">
+        <LookPicker value={look} onChange={(value) => setDesign({ look: value })} photo={photo} />
+      </Group>
+      <Group title="Adjust">
+        <div className="grid gap-3">
+          {adjustments.map(({ key, name }) => (
+            <Slider
+              key={key}
+              label={name}
+              value={adjust[key]}
+              min={-100}
+              max={100}
+              format={signed}
+              onChange={(value) => setDesign({ adjust: { ...adjust, [key]: value } })}
+            />
+          ))}
+          <Button variant="ghost" disabled={!adjusted} onClick={() => setDesign({ adjust: noAdjust })} className="justify-self-start">
+            Clear adjustments
+          </Button>
+        </div>
+      </Group>
+    </>
   );
 }
 
@@ -112,39 +143,6 @@ export function MixPanel() {
       </Group>
       <Group title="Decoration">
         <DecorPicker value={design.decor} onChange={(decor) => mix({ decor })} />
-      </Group>
-    </>
-  );
-}
-
-const dateModes: { value: DateMode; label: string }[] = [
-  { value: "off", label: "Off" },
-  { value: "footer", label: "Under photos" },
-  { value: "stamp", label: "On photo" },
-];
-
-export function TextPanel() {
-  const design = useStudio((s) => s.design);
-  const setDesign = useStudio((s) => s.setDesign);
-  return (
-    <>
-      <Group title="Text">
-        <div className="grid gap-4">
-          <Field
-            label="Caption"
-            value={design.caption}
-            maxLength={CAPTION_MAX}
-            placeholder="Names, a place, an inside joke"
-            onChange={(e) => setDesign({ caption: e.target.value })}
-          />
-          <div className="grid gap-1.5">
-            <span className="text-sm font-semibold">Date</span>
-            <Segmented label="Date" value={design.date} options={dateModes} onChange={(date) => setDesign({ date })} />
-          </div>
-        </div>
-      </Group>
-      <Group title="Lettering">
-        <LetteringPicker value={design.lettering} onChange={(lettering) => setDesign({ lettering })} />
       </Group>
     </>
   );

@@ -7,9 +7,9 @@ import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Segmented } from "@/components/ui/segmented";
 import { site } from "@/config/site";
 import { getLayout } from "@/features/photobooth/layouts";
-import { loadFamilies } from "@/features/photobooth/lettering";
 import { exportStrip, type ExportFormat } from "@/features/photobooth/render";
 import { StripCanvas } from "@/features/photobooth/strip-canvas";
+import { loadDesignFonts } from "@/features/photobooth/styles";
 import { StripStage } from "./strip-stage";
 import { useStrip } from "./use-strip";
 
@@ -34,7 +34,7 @@ export function DownloadDialog({ disabled }: { disabled: boolean }) {
   const download = async () => {
     setState("working");
     try {
-      const families = await loadFamilies(design.lettering, design.caption);
+      const families = await loadDesignFonts(design);
       const input = { design, photos: used, families, takenAt: new Date(takenAt ?? Date.now()) };
       const blob = await exportStrip(input, format, scale);
       const link = document.createElement("a");
@@ -52,8 +52,9 @@ export function DownloadDialog({ disabled }: { disabled: boolean }) {
   return (
     <Dialog onOpenChange={() => setState("idle")}>
       <DialogTrigger asChild>
-        <Button disabled={disabled}>
-          <Download /> Download
+        {/* On small screens the button sits beside the strip, where only the icon fits. */}
+        <Button disabled={disabled} className="max-lg:size-11 max-lg:px-0">
+          <Download /> <span className="max-lg:sr-only">Download</span>
         </Button>
       </DialogTrigger>
       <DialogContent title="Download your strip" className="max-w-2xl">

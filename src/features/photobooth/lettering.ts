@@ -29,18 +29,20 @@ function family(cssVar: string) {
   return getComputedStyle(document.documentElement).getPropertyValue(cssVar).split(",")[0].trim() || "sans-serif";
 }
 
-export type Families = { caption: string; stamp: string };
+export type Families = Record<LetteringId | "stamp", string>;
 
 /**
  * Canvas ignores fonts that have not finished loading, so wait for them before drawing.
- * Fonts are split by script; `caption` makes sure the files for its characters are included.
+ * Fonts are split by script; passing the real text makes sure the files it needs are included.
  */
-export async function loadFamilies(id: LetteringId, caption: string): Promise<Families> {
-  const lettering = getLettering(id);
-  const families = { caption: family(lettering.cssVar), stamp: family(STAMP_VAR) };
+export async function loadFonts(used: readonly { lettering: LetteringId; text: string }[]): Promise<Families> {
+  const families = { stamp: family(STAMP_VAR) } as Families;
+  for (const l of letterings) families[l.id] = family(l.cssVar);
   await Promise.allSettled([
-    document.fonts.load(`${lettering.weight} 40px ${families.caption}`, `0123456789.${caption}`),
     document.fonts.load(`400 40px ${families.stamp}`, "'0123456789"),
+    ...used.map(({ lettering, text }) =>
+      document.fonts.load(`${getLettering(lettering).weight} 40px ${families[lettering]}`, `0123456789.${text}`),
+    ),
   ]);
   return families;
 }

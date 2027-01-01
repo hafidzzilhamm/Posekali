@@ -11,7 +11,8 @@ export function OptionTile({
 }: {
   name: string;
   detail?: string;
-  selected: boolean;
+  /** Leave out for tiles that add something rather than choose it. */
+  selected?: boolean;
   onSelect: () => void;
   children: React.ReactNode;
   className?: string;

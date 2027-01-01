@@ -1,8 +1,9 @@
 import type { DecorId } from "./decor";
+import type { Item } from "./items";
 import type { LayoutId } from "./layouts";
 import { SPACING } from "./layouts";
-import type { LetteringId } from "./lettering";
-import type { LookId } from "./looks";
+import { loadFonts, type LetteringId } from "./lettering";
+import { noAdjust, type Adjust, type LookId } from "./looks";
 import type { PaperId } from "./papers";
 
 export type StyleId = "minimal" | "fun" | "retro" | "y2k" | "korean" | "custom";
@@ -22,6 +23,10 @@ export type Design = {
   spacing: number;
   caption: string;
   date: DateMode;
+  adjust: Adjust;
+  /** A line around each photo. Width is in print pixels; 0 means none. */
+  border: { width: number; color: string };
+  items: Item[];
 };
 
 export type Frame = {
@@ -146,11 +151,28 @@ export function designFor(styleId: StyleId, frameId?: string): Design {
     date: style.date,
     spacing: SPACING.default,
     caption: "",
+    adjust: noAdjust,
+    border: { width: 0, color: "#ffffff" },
+    items: [],
   };
 }
 
-/** Switches the frame but keeps the person's own layout, spacing and caption. */
+/** Switches the frame but keeps everything the person added or set themselves. */
 export function applyFrame(design: Design, styleId: StyleId, frameId?: string): Design {
-  const { layoutId, spacing, caption } = design;
-  return { ...designFor(styleId, frameId), layoutId, spacing, caption };
+  const { layoutId, spacing, caption, adjust, border, items } = design;
+  return { ...designFor(styleId, frameId), layoutId, spacing, caption, adjust, border, items };
+}
+
+/** Back to the frame as it was designed, in the same layout. A custom mix keeps its paper and decoration. */
+export function resetDesign(design: Design): Design {
+  const { layoutId, styleId, frameId, paper, decor, lettering } = design;
+  const fresh = { ...designFor(styleId, frameId), layoutId };
+  return frameId ? fresh : { ...fresh, frameId, paper, decor, lettering, look: "none" };
+}
+
+export function loadDesignFonts(design: Design) {
+  return loadFonts([
+    { lettering: design.lettering, text: design.caption },
+    ...design.items.flatMap((item) => (item.kind === "text" ? [{ lettering: item.lettering, text: item.text }] : [])),
+  ]);
 }

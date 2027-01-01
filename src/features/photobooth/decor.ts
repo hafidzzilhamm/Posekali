@@ -1,4 +1,5 @@
 import type { Rect } from "./layouts";
+import { at, bow, crown, flower, glint, glow, heart, metal, planet, squiggle, star, TAU, type Ctx } from "./shapes";
 
 export type DecorId =
   | "none" | "hairline" | "corners"
@@ -8,103 +9,6 @@ export type DecorId =
   | "bows" | "blossom";
 
 type Scene = { w: number; h: number; slots: readonly Rect[]; ink: string };
-type Ctx = CanvasRenderingContext2D;
-
-const TAU = Math.PI * 2;
-
-/* Shapes are drawn around the origin, about one unit in radius. */
-
-function star(ctx: Ctx, points: number, inner: number) {
-  ctx.beginPath();
-  for (let i = 0; i < points * 2; i++) {
-    const r = i % 2 ? inner : 1;
-    const a = (i / (points * 2)) * TAU - Math.PI / 2;
-    ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-  }
-  ctx.closePath();
-}
-
-/** Four-point glint with concave sides. */
-function glint(ctx: Ctx) {
-  ctx.beginPath();
-  ctx.moveTo(0, -1);
-  for (const [x, y] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) ctx.quadraticCurveTo(0, 0, x, y);
-  ctx.closePath();
-}
-
-function heart(ctx: Ctx) {
-  ctx.beginPath();
-  ctx.moveTo(0, 0.9);
-  ctx.bezierCurveTo(-1.5, -0.1, -0.85, -1.15, 0, -0.45);
-  ctx.bezierCurveTo(0.85, -1.15, 1.5, -0.1, 0, 0.9);
-  ctx.closePath();
-}
-
-function squiggle(ctx: Ctx) {
-  ctx.beginPath();
-  ctx.moveTo(-1.3, 0);
-  for (let i = 0; i < 4; i++) {
-    const x = -1.3 + i * 0.65;
-    ctx.quadraticCurveTo(x + 0.325, i % 2 ? 0.6 : -0.6, x + 0.65, 0);
-  }
-}
-
-function flower(ctx: Ctx, petal: string, centre: string) {
-  ctx.fillStyle = petal;
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * TAU - Math.PI / 2;
-    ctx.beginPath();
-    ctx.arc(Math.cos(a) * 0.52, Math.sin(a) * 0.52, 0.42, 0, TAU);
-    ctx.fill();
-  }
-  ctx.fillStyle = centre;
-  ctx.beginPath();
-  ctx.arc(0, 0, 0.27, 0, TAU);
-  ctx.fill();
-}
-
-function bow(ctx: Ctx, fill: string, line: string) {
-  ctx.fillStyle = fill;
-  ctx.strokeStyle = line;
-  ctx.lineWidth = 0.07;
-  ctx.lineJoin = "round";
-  for (const s of [-1, 1]) {
-    ctx.beginPath();
-    ctx.moveTo(0.06 * s, 0.1);
-    ctx.quadraticCurveTo(0.5 * s, 0.4, 0.62 * s, 1);
-    ctx.lineTo(0.34 * s, 0.86);
-    ctx.quadraticCurveTo(0.2 * s, 0.5, 0, 0.15);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.bezierCurveTo(0.5 * s, -0.85, 1.25 * s, -0.7, 1.15 * s, 0);
-    ctx.bezierCurveTo(1.2 * s, 0.6, 0.5 * s, 0.45, 0, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-  }
-  ctx.beginPath();
-  ctx.ellipse(0, 0.02, 0.22, 0.26, 0, 0, TAU);
-  ctx.fill();
-  ctx.stroke();
-}
-
-function at(ctx: Ctx, x: number, y: number, size: number, angle: number, draw: () => void) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(angle);
-  ctx.scale(size, size);
-  draw();
-  ctx.restore();
-}
-
-function metal(ctx: Ctx) {
-  const g = ctx.createLinearGradient(-0.7, -1, 0.7, 1);
-  ["#ffffff", "#9fb0d6", "#f5f9ff", "#7f8dbb", "#eaf1ff"].forEach((c, i) => g.addColorStop(i / 4, c));
-  return g;
-}
 
 /** The point near a slot corner, nudged `out` pixels away from the photo's centre. */
 function corner(r: Rect, right: boolean, bottom: boolean, out = 0) {
@@ -206,10 +110,7 @@ export const decors: readonly Decor[] = [
           ctx.lineWidth = 0.17;
           switch (i % 4) {
             case 0:
-              // Crown
-              ctx.beginPath();
-              for (const [x, y] of [[-1, 0.6], [-1.1, -0.5], [-0.45, 0.05], [0, -0.8], [0.45, 0.05], [1.1, -0.5], [1, 0.6]]) ctx.lineTo(x, y);
-              ctx.closePath();
+              crown(ctx);
               break;
             case 1:
               heart(ctx);
@@ -288,25 +189,7 @@ export const decors: readonly Decor[] = [
     name: "Orbit",
     draw: (ctx, scene) => {
       eachCorner(scene, (p, i) => {
-                at(ctx, p.x, p.y, 34, -0.45, () => {
-          const ring = (from: number, to: number) => {
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 1.75, 0.5, 0, from, to);
-            ctx.lineWidth = 0.17;
-            ctx.strokeStyle = metal(ctx);
-            ctx.stroke();
-          };
-          ring(Math.PI, TAU);
-          const g = ctx.createRadialGradient(-0.35, -0.4, 0.05, 0, 0, 1);
-          g.addColorStop(0, "#ffffff");
-          g.addColorStop(0.45, i % 4 ? "#9fd8ff" : "#ffa6dd");
-          g.addColorStop(1, i % 4 ? "#4a7fe0" : "#a04bd6");
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(0, 0, 1, 0, TAU);
-          ctx.fill();
-          ring(0, Math.PI);
-        });
+                at(ctx, p.x, p.y, 34, -0.45, () => planet(ctx, i % 4 === 0));
       });
     },
   },
@@ -329,8 +212,7 @@ export const decors: readonly Decor[] = [
       const petals = ["#ffffff", "#ffc1d3", "#fff0b3"];
       eachCorner(scene, (p, i) => {
         at(ctx, p.x, p.y, i % 2 ? 24 : 32, i * 0.5, () => {
-          ctx.shadowColor = "rgba(90, 60, 60, .3)";
-          ctx.shadowBlur = 5;
+          glow(ctx, "rgba(90, 60, 60, .3)", 0.25);
           flower(ctx, petals[i % 3], i % 3 === 2 ? "#f08a5d" : "#ffc94d");
         });
       });

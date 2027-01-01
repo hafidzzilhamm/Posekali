@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Camera, ImagePlus, Images, LayoutGrid, Palette, SlidersHorizontal, Sparkles, Type } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Camera, ImagePlus, Images, LayoutGrid, Palette, SlidersHorizontal, Sparkles, Sticker, Type } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -9,7 +9,10 @@ import { getLayout, slotRects } from "@/features/photobooth/layouts";
 import { StripCanvas } from "@/features/photobooth/strip-canvas";
 import { CropDialog } from "./crop-dialog";
 import { DownloadDialog } from "./download-dialog";
-import { FilterPanel, LayoutPanel, MixPanel, PhotosPanel, StylePanel, TextPanel } from "./panels";
+import { HistoryButtons, useHistoryKeys } from "./history-buttons";
+import { ItemLayer } from "./item-layer";
+import { StickersPanel, TextPanel } from "./item-panels";
+import { FilterPanel, LayoutPanel, MixPanel, PhotosPanel, StylePanel } from "./panels";
 import { StripStage } from "./strip-stage";
 import { useStudio } from "./store";
 import { useStrip } from "./use-strip";
@@ -20,15 +23,48 @@ const tools = [
   { id: "photos", name: "Photos", icon: Images, Panel: PhotosPanel },
   { id: "filter", name: "Filter", icon: SlidersHorizontal, Panel: FilterPanel },
   { id: "mix", name: "Paper", icon: Palette, Panel: MixPanel },
+  { id: "stickers", name: "Stickers", icon: Sticker, Panel: StickersPanel },
   { id: "text", name: "Text", icon: Type, Panel: TextPanel },
 ] as const;
 
+type ToolId = (typeof tools)[number]["id"];
+
+/** Undo only records while the editor is on screen. */
+function useEditorHistory() {
+  useEffect(() => {
+    const { startHistory, stopHistory, endStep } = useStudio.getState();
+    startHistory();
+    window.addEventListener("pointerup", endStep);
+    return () => {
+      window.removeEventListener("pointerup", endStep);
+      stopHistory();
+    };
+  }, []);
+  useHistoryKeys();
+}
+
 export function Editor() {
+  useEditorHistory();
   const { design, photos, used, slots, missing, takenAt } = useStrip();
   const repeatPhotos = useStudio((s) => s.repeatPhotos);
-  const [toolId, setToolId] = useState<(typeof tools)[number]["id"]>("style");
+  const selected = useStudio((s) => s.design.items.find((i) => i.id === s.selectedId));
+  const select = useStudio((s) => s.select);
+  const [toolId, setToolId] = useState<ToolId>("style");
+  // On phones and tablets, choosing the open tool again folds its panel away.
+  const [folded, setFolded] = useState(false);
   const [cropId, setCropId] = useState<string | null>(null);
   const tool = tools.find((t) => t.id === toolId) ?? tools[0];
+
+  // Selecting an object opens the panel that edits it.
+  const selectedKind = selected?.kind;
+  const [seenId, setSeenId] = useState<string>();
+  if (selected?.id !== seenId) {
+    setSeenId(selected?.id);
+    if (selectedKind) {
+      setToolId(selectedKind === "text" ? "text" : "stickers");
+      setFolded(false);
+    }
+  }
 
   if (!photos.length) return <NoPhotos />;
 
@@ -36,7 +72,12 @@ export function Editor() {
   const rects = slotRects(layout, design.spacing);
 
   return (
-    <div className="mx-auto grid max-w-7xl grid-cols-1 gap-3 px-3 pb-[calc(4.75rem+env(safe-area-inset-bottom))] max-lg:h-[calc(100dvh-8.5rem)] max-lg:min-h-[27rem] max-lg:grid-rows-[minmax(0,1fr)_34dvh] sm:px-4 lg:h-[calc(100dvh-10.5rem)] lg:gap-4 lg:min-h-[34rem] lg:grid-cols-[5.5rem_minmax(0,1fr)_23rem] lg:pb-4">
+    <div
+      className={cn(
+        "mx-auto grid max-w-7xl grid-cols-1 gap-3 px-3 pb-[calc(4.75rem+env(safe-area-inset-bottom))] max-lg:h-[calc(100dvh-8.5rem)] max-lg:min-h-[27rem] sm:px-4 lg:h-[calc(100dvh-10.5rem)] lg:min-h-[34rem] lg:gap-4 lg:grid-cols-[5.5rem_minmax(0,1fr)_23rem] lg:pb-4",
+        folded ? "max-lg:grid-rows-[minmax(0,1fr)]" : "max-lg:grid-rows-[minmax(0,1fr)_34dvh]",
+      )}
+    >
       <h1 className="sr-only">Finish your strip</h1>
 
       <nav
@@ -48,7 +89,10 @@ export function Editor() {
             key={id}
             type="button"
             aria-pressed={id === toolId}
-            onClick={() => setToolId(id)}
+            onClick={() => {
+              setFolded(id === toolId && !folded);
+              setToolId(id);
+            }}
             className={cn(
               "grid min-w-0 flex-1 justify-items-center gap-1 rounded-control px-1 py-2.5 text-xs font-semibold text-ink-soft transition-colors hover:bg-iris-soft lg:py-3",
               id === toolId && "bg-iris-soft text-iris",
@@ -61,7 +105,7 @@ export function Editor() {
       </nav>
 
       <section aria-label="Your strip" className="relative flex min-h-0 flex-col gap-2 lg:gap-3">
-        <StripStage layoutId={design.layoutId} className="min-h-0 flex-1">
+        <StripStage layoutId={design.layoutId} className="min-h-0 flex-1 max-lg:px-12">
           <StripCanvas design={design} photos={used} takenAt={takenAt} label="Your strip" />
           {rects.map((r, i) => {
             const box = {
@@ -76,7 +120,7 @@ export function Editor() {
                 key={i}
                 type="button"
                 aria-label={`Crop photo ${i + 1}`}
-                onClick={() => setCropId(photo.id)}
+                onClick={() => (selected ? select(null) : setCropId(photo.id))}
                 className="absolute rounded-sm ring-iris transition-shadow hover:ring-3"
                 style={box}
               />
@@ -92,10 +136,12 @@ export function Editor() {
               </Link>
             );
           })}
+          <ItemLayer />
         </StripStage>
 
         {/* On small screens the strip needs the height, so Download floats beside it. */}
-        <div className="absolute top-0 right-0 lg:hidden">
+        <HistoryButtons className="absolute top-0 left-0 z-10 grid gap-1.5 lg:hidden" />
+        <div className="absolute top-0 right-0 z-10 lg:hidden">
           <DownloadDialog disabled={missing > 0} />
         </div>
 
@@ -124,6 +170,7 @@ export function Editor() {
               {photos.length > slots ? `${photos.length - slots} spare in Photos. ` : ""}Select a photo to crop it.
             </p>
           )}
+          <HistoryButtons className="flex gap-1.5 max-lg:hidden" />
           <div className="max-lg:hidden">
             <DownloadDialog disabled={missing > 0} />
           </div>
@@ -133,7 +180,10 @@ export function Editor() {
       <section
         key={tool.id}
         aria-label={tool.name}
-        className="glass min-h-0 overflow-y-auto overscroll-contain rounded-panel p-4 sm:p-5"
+        className={cn(
+          "glass min-h-0 overflow-y-auto overscroll-contain rounded-panel p-4 sm:p-5",
+          folded && "max-lg:hidden",
+        )}
       >
         <tool.Panel />
       </section>

@@ -3,10 +3,9 @@
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { getLayout } from "./layouts";
-import { loadFamilies } from "./lettering";
 import { renderStrip, type RenderPhoto } from "./render";
 import { getSamplePhotos } from "./sample-photos";
-import type { Design } from "./styles";
+import { loadDesignFonts, type Design } from "./styles";
 
 type Props = {
   design: Design;
@@ -34,7 +33,7 @@ export function StripCanvas({ design, photos, takenAt, label, className }: Props
       const width = canvas.clientWidth;
       if (!width) return;
       drawnWidth = width;
-      const families = await loadFamilies(design.lettering, design.caption);
+      const families = await loadDesignFonts(design);
       if (stale) return;
       const scale = Math.min(1.5, (width * Math.min(devicePixelRatio, 2)) / layout.width);
       renderStrip(
