@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { getUser } from "@/features/auth/session";
-import { fileIdSchema, MAX_FILE_BYTES, projectIdSchema } from "@/features/projects/schema";
-import { BUCKET, filePath } from "@/features/projects/storage";
+import { fileIdSchema, projectIdSchema } from "@/features/projects/schema";
+import { BUCKET, filePath, readJpeg } from "@/features/projects/storage";
 import { createSupabase } from "@/lib/supabase/server";
 
 type Context = RouteContext<"/api/projects/[id]/files/[file]">;
@@ -34,13 +34,8 @@ export async function GET(_: NextRequest, ctx: Context) {
 export async function PUT(request: NextRequest, ctx: Context) {
   const target = await locate(ctx);
   if ("problem" in target) return answer(target.problem!);
-  // A missing length reads as 0 and is refused too.
-  const length = Number(request.headers.get("content-length"));
-  if (!length) return answer(411);
-  if (length > MAX_FILE_BYTES) return answer(413);
-  const bytes = new Uint8Array(await request.arrayBuffer());
-  if (bytes.length > MAX_FILE_BYTES) return answer(413);
-  if (bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) return answer(415);
+  const bytes = await readJpeg(request);
+  if (typeof bytes === "number") return answer(bytes);
 
   const { error } = await target.bucket.upload(target.path, bytes, { contentType: "image/jpeg" });
   // Already there from an earlier attempt: files never change, so that is a success.

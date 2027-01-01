@@ -1,29 +1,36 @@
 "use client";
 
-import { Camera, CameraOff, FlipHorizontal2, Images, SwitchCamera } from "lucide-react";
+import { Camera, CameraOff, FlipHorizontal2, Images, Lightbulb, SwitchCamera } from "lucide-react";
+import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { usePrefs } from "@/features/studio/prefs";
 import { useT } from "@/i18n/client";
 import { cameraHelp } from "./errors";
+import { shufflePoses } from "./poses";
 import type { useCamera } from "./use-camera";
 
 export function Viewfinder({
   camera,
   aspect,
   count,
-  flashKey,
+  shots,
 }: {
   camera: ReturnType<typeof useCamera>;
   aspect: number;
   count: number | null;
-  flashKey: number;
+  /** Photos taken so far: each one flashes, then suggests another pose. */
+  shots: number;
 }) {
   const t = useT();
   const { videoRef, status, mirror, setMirror, devices, deviceId, start, switchCamera } = camera;
   const live = status === "live";
   const running = count !== null;
+  const posesOn = usePrefs((p) => p.poses);
+  const togglePoses = usePrefs((p) => p.togglePoses);
+  const [poses] = useState(shufflePoses);
 
   return (
     <div
@@ -41,7 +48,7 @@ export function Viewfinder({
           aria-label={t("Live camera preview")}
           className={cn("size-full object-cover", mirror && "-scale-x-100", !live && "invisible")}
         />
-        {flashKey > 0 && <div key={flashKey} aria-hidden className="pointer-events-none absolute inset-0 animate-flash bg-white" />}
+        {shots > 0 && <div key={shots} aria-hidden className="pointer-events-none absolute inset-0 animate-flash bg-white" />}
         <AnimatePresence>
           {running && count > 0 && (
             <motion.div
@@ -70,6 +77,12 @@ export function Viewfinder({
         </div>
       )}
 
+      {live && posesOn && (
+        <p className="glass-solid absolute top-3 left-1/2 w-max max-w-[90%] -translate-x-1/2 rounded-full px-4 py-1.5 text-center font-semibold text-ink">
+          {t(poses[shots % poses.length])}
+        </p>
+      )}
+
       {live && !running && (
         <div className="absolute inset-x-3 bottom-3 flex items-center justify-center gap-2 text-ink">
           <Button
@@ -79,6 +92,16 @@ export function Viewfinder({
             className="glass-solid aria-pressed:text-iris"
           >
             <FlipHorizontal2 /> {t(mirror ? "Mirror on" : "Mirror off")}
+          </Button>
+          <Button
+            variant="glass"
+            aria-pressed={posesOn}
+            aria-label={t("Pose ideas")}
+            title={t("Pose ideas")}
+            onClick={togglePoses}
+            className="glass-solid aria-pressed:text-iris max-sm:size-11 max-sm:px-0"
+          >
+            <Lightbulb /> <span className="max-sm:sr-only">{t("Pose ideas")}</span>
           </Button>
           {devices.length > 1 && (
             <>

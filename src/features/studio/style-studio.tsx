@@ -11,8 +11,10 @@ import { LayoutPicker } from "@/features/photobooth/pickers";
 import { StripCanvas } from "@/features/photobooth/strip-canvas";
 import { getStyle, styles } from "@/features/photobooth/styles";
 import { useT } from "@/i18n/client";
+import { FavoriteButton, FrameShelf } from "./favorites";
 import { FramePicker } from "./frame-picker";
 import { StripStage } from "./strip-stage";
+import { SurpriseButton } from "./surprise-button";
 import { useStudio } from "./store";
 import { useStrip } from "./use-strip";
 
@@ -54,7 +56,10 @@ export function StyleStudio() {
 
       <section className="glass grid grid-cols-1 content-start gap-7 rounded-panel p-5 sm:p-7">
         <div>
-          <h1 className="display mb-4 text-3xl sm:text-4xl">{t("Pick a style")}</h1>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h1 className="display text-3xl sm:text-4xl">{t("Pick a style")}</h1>
+            <SurpriseButton />
+          </div>
           <div role="group" aria-label={t("Style")} className="grid gap-1.5 sm:grid-cols-2">
             {styles.map((s) => (
               <button
@@ -74,8 +79,13 @@ export function StyleStudio() {
           </div>
         </div>
 
+        <FrameShelf />
+
         <div>
-          <h2 className="mb-3 text-lg font-bold">{t("Frame")}</h2>
+          <div className="mb-1.5 flex min-h-11 items-center justify-between">
+            <h2 className="text-lg font-bold">{t("Frame")}</h2>
+            <FavoriteButton frameId={design.frameId} />
+          </div>
           <FramePicker />
         </div>
 

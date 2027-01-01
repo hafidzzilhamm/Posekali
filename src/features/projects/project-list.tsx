@@ -10,7 +10,8 @@ import { hasUnsavedStrip, useStudio } from "@/features/studio/store";
 import { useLocale, useT } from "@/i18n/client";
 import { type Message, Problem } from "@/i18n/translate";
 import { deleteProject, renameProject } from "./actions";
-import { fileUrl, NAME_MAX, type ProjectSummary } from "./schema";
+import { fileUrl, NAME_MAX } from "./limits";
+import type { ProjectSummary } from "./schema";
 import { openSavedProject } from "./transfer";
 
 /** Keeps the strip on this device in step when its project is renamed or deleted here. */

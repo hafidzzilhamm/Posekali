@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { logOut, updateProfile } from "@/features/auth/actions";
 import { AuthForm } from "@/features/auth/auth-form";
 import { getUser } from "@/features/auth/session";
+import { SHARE_DAYS } from "@/features/share/limits";
+import { DeleteLinksButton } from "@/features/share/qr-share";
 import { DeletePhotosSetting, LanguageSetting, ThemeSetting } from "@/features/studio/device-settings";
 import { getT, pageMeta } from "@/i18n/server";
 
@@ -38,6 +40,9 @@ async function Account() {
     <>
       <Row title={t("Profile")} hint={t("Signed in as {email}.", { email: user.email })}>
         <AuthForm action={updateProfile} fields={["name"]} submit="Save name" defaults={{ name: user.name }} />
+      </Row>
+      <Row title={t("Shared links")} hint={t("Links behind your QR codes stop working after {days} days. Delete them sooner here.", { days: SHARE_DAYS })}>
+        <DeleteLinksButton />
       </Row>
       <Row title={t("Access")} hint={t("Change your password or log out on this device.")}>
         <div className="flex flex-wrap gap-2">

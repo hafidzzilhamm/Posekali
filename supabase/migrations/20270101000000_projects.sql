@@ -35,7 +35,8 @@ create policy "Owners read project files" on storage.objects
   for select to authenticated
   using (bucket_id = 'projects' and (storage.foldername(name))[1] = (select auth.uid())::text);
 
--- Only into the folder of a project that exists, so that deleting projects leaves nothing behind.
+-- Only into the folder of a project that exists, so that deleting projects leaves nothing behind,
+-- or into "shared", which holds the strips behind QR codes.
 -- "objects.name" is spelled out because projects also has a "name" column.
 drop policy if exists "Owners add project files" on storage.objects;
 create policy "Owners add project files" on storage.objects
@@ -43,9 +44,12 @@ create policy "Owners add project files" on storage.objects
   with check (
     bucket_id = 'projects'
     and (storage.foldername(objects.name))[1] = (select auth.uid())::text
-    and exists (
-      select 1 from public.projects p
-      where p.id::text = (storage.foldername(objects.name))[2] and p.user_id = (select auth.uid())
+    and (
+      (storage.foldername(objects.name))[2] = 'shared'
+      or exists (
+        select 1 from public.projects p
+        where p.id::text = (storage.foldername(objects.name))[2] and p.user_id = (select auth.uid())
+      )
     )
   );
 
@@ -53,3 +57,30 @@ drop policy if exists "Owners delete project files" on storage.objects;
 create policy "Owners delete project files" on storage.objects
   for delete to authenticated
   using (bucket_id = 'projects' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- Short links behind QR codes. `url` is a signed link to one file in "shared".
+create table if not exists public.shares (
+  id text primary key check (id ~ '^[a-z0-9]{16}$'),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  url text not null check (char_length(url) <= 2048),
+  expires_at timestamptz not null
+);
+
+create index if not exists shares_by_user on public.shares (user_id);
+
+alter table public.shares enable row level security;
+revoke all on public.shares from anon;
+grant select, insert, delete on public.shares to authenticated;
+
+drop policy if exists "Owners manage their links" on public.shares;
+create policy "Owners manage their links" on public.shares
+  for all to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
+
+-- Visitors have no account. They can look up one link whose id they know, but not list any.
+create or replace function public.share_url(share_id text) returns text
+  language sql stable security definer set search_path = ''
+  as $$ select url from public.shares where id = share_id and expires_at > now() $$;
+revoke execute on function public.share_url(text) from public;
+grant execute on function public.share_url(text) to anon, authenticated;

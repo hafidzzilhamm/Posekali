@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { SaveSlot } from "@/features/projects/save-slot";
+import { QrSlot } from "@/features/share/qr-slot";
 import { Editor } from "@/features/studio/editor";
 import { StudioBoundary } from "@/features/studio/studio-boundary";
 import { pageMeta } from "@/i18n/server";
@@ -13,6 +14,11 @@ export default function Page() {
         save={
           <Suspense fallback={null}>
             <SaveSlot />
+          </Suspense>
+        }
+        qr={
+          <Suspense fallback={null}>
+            <QrSlot />
           </Suspense>
         }
       />

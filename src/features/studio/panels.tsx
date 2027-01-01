@@ -14,6 +14,7 @@ import { FramePicker } from "./frame-picker";
 import { Group } from "./group";
 import { PhotoList } from "./photo-list";
 import { useStudio } from "./store";
+import { SurpriseButton } from "./surprise-button";
 
 export function StylePanel() {
   const t = useT();
@@ -22,6 +23,7 @@ export function StylePanel() {
   return (
     <>
       <Group title={t("Style")}>
+        <SurpriseButton className="mb-2 w-full" />
         <div role="group" aria-label={t("Style")} className="grid grid-cols-2 gap-1.5">
           {styles.map((style) => (
             <button

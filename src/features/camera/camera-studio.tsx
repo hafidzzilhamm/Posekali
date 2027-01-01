@@ -76,7 +76,7 @@ export function CameraStudio() {
   return (
     <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 px-3 pb-6 sm:px-4 lg:grid-cols-[minmax(0,1fr)_17rem]">
       <section aria-label={t("Camera")} className="glass grid grid-cols-1 content-start gap-3 self-start rounded-panel p-2.5 sm:p-3">
-        <Viewfinder camera={camera} aspect={slot.w / slot.h} count={session.count} flashKey={shotCount} />
+        <Viewfinder camera={camera} aspect={slot.w / slot.h} count={session.count} shots={shotCount} />
 
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-3 px-1 sm:gap-x-5 pb-1.5">
           <div className="flex items-center gap-1.5 sm:gap-2.5">

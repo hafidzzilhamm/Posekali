@@ -5,9 +5,9 @@ import type { ZodError } from "zod";
 import { getUser } from "@/features/auth/session";
 import type { Message } from "@/i18n/translate";
 import { createSupabase } from "@/lib/supabase/server";
+import { MAX_PROJECTS } from "./limits";
 import {
   designSchema,
-  MAX_PROJECTS,
   nameSchema,
   photosSchema,
   projectIdSchema,

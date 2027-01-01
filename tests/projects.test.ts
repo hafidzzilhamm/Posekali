@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { placeItem } from "@/features/photobooth/items";
 import { designFor, styles } from "@/features/photobooth/styles";
-import { designSchema, fileIdSchema, MAX_PHOTOS, photosSchema, saveSchema } from "@/features/projects/schema";
+import { MAX_PHOTOS } from "@/features/projects/limits";
+import { designSchema, fileIdSchema, photosSchema, saveSchema } from "@/features/projects/schema";
 import { hasUnsavedStrip, useStudio } from "@/features/studio/store";
 
 const photo = { id: "photo-0001", w: 100, h: 80, crop: { zoom: 1, x: 0, y: 0, rotation: 0, flip: false }, takenAt: 1 };

@@ -1,6 +1,7 @@
 import "server-only";
 import { createSupabase } from "@/lib/supabase/server";
-import { MAX_PROJECTS, type ProjectSummary } from "./schema";
+import { MAX_PROJECTS } from "./limits";
+import type { ProjectSummary } from "./schema";
 
 /** The signed-in user's projects, newest first. Row level security keeps others out. Null means it failed. */
 export async function listProjects(limit = MAX_PROJECTS): Promise<ProjectSummary[] | null> {

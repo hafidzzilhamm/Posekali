@@ -45,8 +45,8 @@ function useEditorHistory() {
   useHistoryKeys();
 }
 
-/** `save` is the account control. It comes from the server, which knows who is signed in. */
-export function Editor({ save }: { save: React.ReactNode }) {
+/** `save` and `qr` need an account. They come from the server, which knows who is signed in. */
+export function Editor({ save, qr }: { save: React.ReactNode; qr: React.ReactNode }) {
   const t = useT();
   useEditorHistory();
   const { design, photos, used, slots, missing, takenAt } = useStrip();
@@ -146,7 +146,7 @@ export function Editor({ save }: { save: React.ReactNode }) {
         {/* On small screens the strip needs the height, so Download floats beside it. */}
         <HistoryButtons className="absolute top-0 left-0 z-10 grid gap-1.5 lg:hidden" />
         <div className="absolute top-0 right-0 z-10 grid gap-1.5 lg:hidden">
-          <DownloadDialog disabled={missing > 0} />
+          <DownloadDialog disabled={missing > 0} qr={qr} />
           {save}
         </div>
 
@@ -179,7 +179,7 @@ export function Editor({ save }: { save: React.ReactNode }) {
           <HistoryButtons className="flex gap-1.5 max-lg:hidden" />
           <div className="flex gap-1.5 max-lg:hidden">
             {save}
-            <DownloadDialog disabled={missing > 0} />
+            <DownloadDialog disabled={missing > 0} qr={qr} />
           </div>
         </div>
       </section>

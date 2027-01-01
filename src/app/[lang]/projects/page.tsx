@@ -3,7 +3,7 @@ import { SiteHeader } from "@/components/site-header";
 import { requireUser } from "@/features/auth/session";
 import { NewStripButton } from "@/features/projects/project-list";
 import { ProjectsSection } from "@/features/projects/projects-section";
-import { MAX_PROJECTS } from "@/features/projects/schema";
+import { MAX_PROJECTS } from "@/features/projects/limits";
 import { getT, pageMeta } from "@/i18n/server";
 
 export const generateMetadata = pageMeta("Projects");

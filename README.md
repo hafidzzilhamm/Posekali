@@ -23,13 +23,13 @@ The camera works on `localhost` and on `https` addresses. Browsers block it on p
 
 ## Turn on accounts (optional)
 
-Without these settings the whole photobooth works in guest mode, the login pages say that accounts are off, and the editor has no Save button.
+Without these settings the whole photobooth works in guest mode, the login pages say that accounts are off, and the editor has no Save button or QR codes.
 
 1. Create a project at [supabase.com](https://supabase.com).
 2. Copy `.env.example` to `.env.local`. Fill in `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from **Project Settings > API Keys**. Never use the secret key here.
 3. Set `SITE_URL` to the site's public address.
 4. In Supabase, under **Authentication > URL Configuration**, set the Site URL to the same address and add `<SITE_URL>/auth/callback` to the redirect URLs. In development that is `http://localhost:3000/auth/callback`.
-5. In Supabase, open **SQL Editor**, paste [the migration](supabase/migrations/20270101000000_projects.sql), and run it. It creates the `projects` table, a private storage bucket, and the rules that keep each account's projects to itself. It is safe to run again.
+5. In Supabase, open **SQL Editor**, paste [the migration](supabase/migrations/20270101000000_projects.sql), and run it. It creates the tables for projects and short links, a private storage bucket, and the rules that keep each account's files to itself. It is safe to run again.
 
 On a host such as Vercel, put the same three values in the project's environment variables, then redeploy.
 
@@ -52,6 +52,7 @@ src/
     camera/            MediaStream handling, countdown session, and viewfinder
     upload/            File validation and the upload screen
     projects/          Saving to an account: schemas, server actions, and the project list
+    share/             QR codes and short links
     auth/              Server actions, session, and forms
     marketing/         Landing page sections
   lib/supabase/        Server client and cookie settings
@@ -63,8 +64,9 @@ supabase/migrations/   Database table, storage bucket, and access rules
 - **Objects are data.** Stickers and text are entries in `design.items`, and their order is the layer order. The canvas draws them; `item-layer.tsx` only adds transparent handles on top for dragging and keys. That is why there is no canvas library.
 - **Undo keeps snapshots.** Every edit in `studio/store.ts` goes through `change()`, which records the design and the photo list. A drag or a slide is one step. History lasts while the editor is open.
 - **A design is plain JSON** (`Design` in `styles.ts`), separate from the photos. Frames only fill in its values, which is how styles can be mixed, shared as links, and saved as a database row.
-- **Photos stay local until someone saves.** The draft lives in IndexedDB. Uploads are re-encoded in the browser, which also strips location metadata. Photos are only sent when a signed-in person presses Save.
+- **Photos stay local until someone saves.** The draft lives in IndexedDB. Uploads are re-encoded in the browser, which also strips location metadata. Photos are only sent when a signed-in person presses Save or makes a QR code.
 - **A save can't break the last one.** Files never change once stored; an edited photo gets a new id. `startSave` says which files are missing, the browser sends them one at a time, and `finishSave` switches the project over and deletes unused files. The last save wins if two devices edit the same project.
+- **QR codes upload one picture.** Making a code stores the finished strip, never the original photos, for 7 days. `/s/[id]` looks up the short link and redirects to the file; visitors can open a link they know but can't list any. The Share button hands the picture to the phone's own share sheet and uploads nothing.
 - **Indonesian first, English in Settings.** Components write English and wrap it in `t()`; `src/i18n/id.ts` maps each text to Indonesian. A text without a translation fails the type check. `proxy.ts` reads the `lang` cookie and serves `app/[lang]` behind the same address, so links work in either language.
 - **Row level security is the boundary.** The server uses the signed-in person's own permissions, never the secret key. Requests for photos go through `/api/projects/[id]/files/[file]`, which takes the folder from the session, not the address.
 - **Supabase is server-only.** Login runs in server actions, and the session is in httpOnly cookies that page scripts can't read. `proxy.ts` only refreshes the session; access is checked next to the data with `requireUser()`.
@@ -79,4 +81,4 @@ supabase/migrations/   Database table, storage bucket, and access rules
 | 2. Camera, upload, capture flow, layouts | Done |
 | 3. Editor | Done. Frames, paper, filters, brightness, contrast, saturation, temperature, borders, movable stickers and text with layers, caption, date, crop, rotate, flip, undo, redo, and reset |
 | 4. Export and saving | Done. PNG and JPEG at 300 or 600 dpi, two strips on a 4 × 6 in print sheet, and up to 20 saved projects per account with rename, copy, and delete |
-| 5. Extras, performance, deployment | To do |
+| 5. Extras | Done: random mix, pose ideas, favorite and recent frames, full-screen preview, share sheet, and QR codes. Left: a saved custom frame, and trying the site on real phones and a hosted Supabase project |

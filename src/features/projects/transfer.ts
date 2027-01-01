@@ -5,7 +5,8 @@ import { decodePhoto, useStudio, type Photo } from "@/features/studio/store";
 import { uid } from "@/lib/utils";
 import { Problem } from "@/i18n/translate";
 import { finishSave, getProject, startSave } from "./actions";
-import { fileUrl, MAX_FILE_BYTES, type SaveInput } from "./schema";
+import { fileUrl, MAX_FILE_BYTES } from "./limits";
+import type { SaveInput } from "./schema";
 
 /** Runs a few at a time: phones on mobile data stall when every photo is sent at once. */
 async function eachOf<T>(list: readonly T[], work: (item: T) => Promise<void>) {

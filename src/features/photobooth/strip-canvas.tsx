@@ -21,6 +21,22 @@ type Props = {
 export function StripCanvas({ design, photos, takenAt, label, className }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const layout = getLayout(design.layoutId);
+  /** Strips far from the screen wait to be drawn, so that a long gallery opens quickly. */
+  const near = useRef(false);
+  const wake = useRef(() => {});
+
+  useEffect(() => {
+    if (!ref.current) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        near.current = entries[entries.length - 1].isIntersecting;
+        wake.current();
+      },
+      { rootMargin: "300px" },
+    );
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -42,15 +58,15 @@ export function StripCanvas({ design, photos, takenAt, label, className }: Props
         scale,
       );
     };
-    const schedule = () => {
+    const update = () => {
+      if (!near.current || canvas.clientWidth === drawnWidth) return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => void draw());
     };
 
-    schedule();
-    const observer = new ResizeObserver(() => {
-      if (canvas.clientWidth !== drawnWidth) schedule();
-    });
+    wake.current = update;
+    update();
+    const observer = new ResizeObserver(update);
     observer.observe(canvas);
     return () => {
       stale = true;

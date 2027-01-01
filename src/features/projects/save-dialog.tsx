@@ -9,7 +9,7 @@ import { Field } from "@/components/ui/field";
 import { useStudio } from "@/features/studio/store";
 import { useT } from "@/i18n/client";
 import { type Message, Problem } from "@/i18n/translate";
-import { NAME_MAX } from "./schema";
+import { NAME_MAX } from "./limits";
 import { saveStrip } from "./transfer";
 
 type State = { kind: "idle" | "saved" } | { kind: "working"; done: number; total: number } | { kind: "error"; message: Message };

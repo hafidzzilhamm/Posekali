@@ -10,12 +10,7 @@ import { papers } from "@/features/photobooth/papers";
 import { stickers } from "@/features/photobooth/stickers";
 import { styles, type Design } from "@/features/photobooth/styles";
 import type { Message } from "@/i18n/translate";
-
-export const MAX_PROJECTS = 20;
-export const MAX_PHOTOS = 24;
-/** Hosts such as Vercel refuse request bodies over 4.5 MB. The storage bucket has the same limit. */
-export const MAX_FILE_BYTES = 4 * 1024 * 1024;
-export const NAME_MAX = 60;
+import { MAX_PHOTOS, NAME_MAX } from "./limits";
 
 const ids = <T extends string>(list: readonly { id: T }[]) => z.enum(list.map((o) => o.id) as [T, ...T[]]);
 const hex = z.string().regex(/^#[0-9a-f]{6}$/i);
@@ -108,5 +103,3 @@ export const saveSchema = z.object({
 export type SaveInput = z.infer<typeof saveSchema>;
 export type OpenedProject = Pick<SaveInput, "name" | "design" | "photos"> & { id: string };
 export type ProjectSummary = { id: string; name: string; preview: string | null; updatedAt: string };
-
-export const fileUrl = (projectId: string, fileId: string) => `/api/projects/${projectId}/files/${fileId}`;
