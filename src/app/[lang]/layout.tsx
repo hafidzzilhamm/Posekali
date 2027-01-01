@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: `${site.name}: ${t("online photobooth")}`, template: `%s | ${site.name}` },
     description: t(
-      "An online photobooth in your browser. Take photos or upload your own, pick a style, and download a print-ready strip.",
+      "Make your own photo strip on a phone or laptop. Use the camera or photos you already have, pick a style, and download it. Free.",
     ),
     // Vercel fills in the site's address by itself. Link previews need full addresses elsewhere too.
     metadataBase: process.env.SITE_URL ? new URL(process.env.SITE_URL) : undefined,

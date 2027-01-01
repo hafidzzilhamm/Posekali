@@ -26,7 +26,7 @@ export function TryIt() {
     paper: "sky",
     decor: "blossom",
     look: "none",
-    caption: t("us, again"),
+    caption: t("desk mates"),
     frameId: "",
   }));
   const [tab, setTab] = useState<(typeof tabs)[number]["value"]>("paper");

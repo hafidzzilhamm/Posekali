@@ -137,7 +137,7 @@ function CameraGate({ problem, onStart }: { problem: keyof typeof cameraHelp | n
       <span className="grid size-16 place-items-center rounded-full bg-white/12">
         <Icon className="size-7" />
       </span>
-      <h1 className="text-2xl font-bold">{t(help ? help.title : "Ready when you are")}</h1>
+      <h1 className="text-2xl font-bold">{t(help ? help.title : "The camera is off")}</h1>
       <p className="text-white/80">
         {t(
           help

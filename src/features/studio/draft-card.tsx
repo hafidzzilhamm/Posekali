@@ -25,7 +25,7 @@ export function DraftCard() {
       <div className="grid justify-items-start gap-4">
         <h2 className="display text-3xl">{t("No strip in progress")}</h2>
         <p className="max-w-[42ch] text-ink-soft">
-          {t("Pick a style and take a few photos. Your strip waits here if you leave before it's finished.")}
+          {t("Pick a style and take a few photos. If you leave before the strip is finished, you can continue here.")}
         </p>
         <Button asChild>
           <Link href="/studio">

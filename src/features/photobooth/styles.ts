@@ -53,7 +53,7 @@ export const styles: readonly BoothStyle[] = [
   {
     id: "korean",
     name: "Korean four-cut",
-    description: "Soft pastel paper, tiny ribbons, and bright, even light.",
+    description: "Pastel paper, small ribbons, and bright photos.",
     lettering: "handwritten",
     date: "footer",
     layout: "grid",
@@ -67,7 +67,7 @@ export const styles: readonly BoothStyle[] = [
   {
     id: "retro",
     name: "Retro",
-    description: "Warm film, visible grain, and an orange date stamp.",
+    description: "Warm film colors, grain, and an orange date stamp.",
     lettering: "groovy",
     date: "stamp",
     layout: "strip",
@@ -81,7 +81,7 @@ export const styles: readonly BoothStyle[] = [
   {
     id: "y2k",
     name: "Y2K",
-    description: "Chrome, holograms, and a cool flash straight out of 2001.",
+    description: "Chrome or hologram paper and photos with a blue tint.",
     lettering: "future",
     date: "footer",
     layout: "grid",
@@ -94,7 +94,7 @@ export const styles: readonly BoothStyle[] = [
   {
     id: "fun",
     name: "Fun",
-    description: "Loud paper, die-cut stickers, and doodles in the margins.",
+    description: "Bright paper with stickers and doodles around the edge.",
     lettering: "puffy",
     date: "off",
     layout: "strip",
@@ -107,7 +107,7 @@ export const styles: readonly BoothStyle[] = [
   {
     id: "minimal",
     name: "Modern minimalist",
-    description: "Black or white paper and a thin line. The photos do the work.",
+    description: "Plain black or white paper, or with a thin line.",
     lettering: "clean",
     date: "footer",
     layout: "strip",

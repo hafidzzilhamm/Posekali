@@ -16,7 +16,7 @@ export const poses: readonly Message[] = [
   "Cover one eye",
   "Superhero pose",
   "Pretend you're on the phone",
-  "Silly face, no holding back",
+  "Your silliest face",
 ];
 
 /** The same poses in a random order, so that a session never repeats one. */

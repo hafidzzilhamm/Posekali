@@ -11,6 +11,8 @@ type Props = {
   design: Design;
   /** Omit to show the example photos. */
   photos?: readonly RenderPhoto[];
+  /** How many example photos to show. The other places stay empty. */
+  examples?: number;
   takenAt?: number;
   /** Leave out when nearby text already names the strip. */
   label?: string;
@@ -18,7 +20,7 @@ type Props = {
 };
 
 /** A live strip, sized by its container's width and drawn by the same code as the download. */
-export function StripCanvas({ design, photos, takenAt, label, className }: Props) {
+export function StripCanvas({ design, photos, examples, takenAt, label, className }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const layout = getLayout(design.layoutId);
   /** Strips far from the screen wait to be drawn, so that a long gallery opens quickly. */
@@ -54,7 +56,7 @@ export function StripCanvas({ design, photos, takenAt, label, className }: Props
       const scale = Math.min(1.5, (width * Math.min(devicePixelRatio, 2)) / layout.width);
       renderStrip(
         canvas,
-        { design, photos: photos ?? getSamplePhotos(), families, takenAt: new Date(takenAt ?? Date.now()) },
+        { design, photos: photos ?? getSamplePhotos().slice(0, examples), families, takenAt: new Date(takenAt ?? Date.now()) },
         scale,
       );
     };
@@ -73,7 +75,7 @@ export function StripCanvas({ design, photos, takenAt, label, className }: Props
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [design, photos, takenAt, layout.width]);
+  }, [design, photos, examples, takenAt, layout.width]);
 
   return (
     <canvas
