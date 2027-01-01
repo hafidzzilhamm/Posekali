@@ -417,6 +417,8 @@ export const id = {
   "This link has ended": "Tautan ini sudah berakhir",
   "Shared strips can be opened for {days} days, and their owner can delete them sooner.":
     "Strip yang dibagikan bisa dibuka selama {days} hari, dan pemiliknya bisa menghapusnya lebih cepat.",
+  "Three photo strips of a cat and a dog, each in a different frame":
+    "Tiga strip foto kucing dan anjing, masing-masing dengan frame berbeda",
   "QR code": "Kode QR",
   "to send this strip to another phone with a QR code.": "untuk mengirim strip ini ke HP lain lewat kode QR.",
   "QR code that opens your strip": "Kode QR yang membuka stripmu",
