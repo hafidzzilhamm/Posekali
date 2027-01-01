@@ -2,10 +2,8 @@
 
 import { useState } from "react";
 import { QrCode as QrIcon } from "lucide-react";
-import Link from "next/link";
 import { create } from "zustand";
 import { Button } from "@/components/ui/button";
-import { DialogClose } from "@/components/ui/dialog";
 import { exportStrip, type RenderInput } from "@/features/photobooth/render";
 import { loadDesignFonts, type Design } from "@/features/photobooth/styles";
 import { MAX_FILE_BYTES } from "@/features/projects/limits";
@@ -34,8 +32,8 @@ async function send(input: RenderInput) {
   return { id, url: `${window.location.origin}/s/${id}` };
 }
 
-/** Uploads only the finished strip, and only when asked, then shows its link as a QR code. */
-export function QrShare({ signedIn }: { signedIn: boolean }) {
+/** For signed-in people. Uploads only the finished strip, and only when asked, then shows its link as a QR code. */
+export function QrShare() {
   const t = useT();
   const { design, photos, used, takenAt } = useStrip();
   const remember = usePrefs((p) => p.remember);
@@ -69,16 +67,7 @@ export function QrShare({ signedIn }: { signedIn: boolean }) {
   return (
     <div className="grid justify-items-start gap-2 border-t pt-4">
       <span className="text-sm font-semibold">{t("QR code")}</span>
-      {!signedIn ? (
-        <p className="text-sm text-ink-soft">
-          <DialogClose asChild>
-            <Link href="/login?next=/studio/editor" className="font-semibold text-iris underline">
-              {t("Log in")}
-            </Link>
-          </DialogClose>{" "}
-          {t("to send this strip to another phone with a QR code.")}
-        </p>
-      ) : current ? (
+      {current ? (
         <div className="grid w-full items-center gap-4 sm:grid-cols-[20rem_1fr]">
           <QrCode value={current.url} label={t("QR code that opens your strip")} />
           <div className="grid gap-3">

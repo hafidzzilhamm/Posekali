@@ -19,5 +19,6 @@ export async function GET(request: NextRequest) {
     ok = !(await supabase.auth.verifyOtp({ token_hash: tokenHash, type })).error;
   }
   const origin = process.env.SITE_URL || request.nextUrl.origin;
-  return NextResponse.redirect(new URL(ok ? safeNext(params.get("next")) : "/login?problem=link", origin));
+  const next = safeNext(params.get("next"));
+  return NextResponse.redirect(new URL(ok ? next : `/login?problem=link&next=${encodeURIComponent(next)}`, origin));
 }

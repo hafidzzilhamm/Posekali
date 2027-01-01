@@ -39,7 +39,7 @@ export default async function LandingPage() {
           <div>
             <h1 className="display text-[clamp(2.9rem,7.4vw,5.6rem)]">{t("Make your own photo strip")}</h1>
             <p className="mt-6 max-w-[34ch] text-xl leading-relaxed text-ink-soft">
-              {t("Use your phone or laptop camera, or photos you already have. Pick a style and download the strip. It's free, and you don't need an account.")}
+              {t("Use your phone or laptop camera, or photos you already have. It's all free. You only need an account to download, save, or share your strip.")}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg">

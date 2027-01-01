@@ -1,6 +1,6 @@
 # Posekali
 
-An online photobooth that runs in the browser. Take photos with your camera or upload them, pick a style, edit the strip, and download a print-ready PNG or JPEG.
+An online photobooth that runs in the browser. Take photos with your camera or upload them, pick a style, edit the strip, and download a print-ready PNG or JPEG. Anyone can take photos and edit. Downloading, sharing, and saving need a free account.
 
 The product spec is in [CLAUDE.md](CLAUDE.md). The brand name is set in `src/config/site.ts`.
 
@@ -23,7 +23,7 @@ The camera works on `localhost` and on `https` addresses. Browsers block it on p
 
 ## Turn on accounts (optional)
 
-Without these settings the whole photobooth works in guest mode, the login pages say that accounts are off, and the editor has no Save button or QR codes.
+Without these settings nobody can log in, so everyone can download and use the share button. The login pages say that accounts are off, and the editor has no Save button or QR codes.
 
 1. Create a project at [supabase.com](https://supabase.com).
 2. Copy `.env.example` to `.env.local`. Fill in `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from **Project Settings > API Keys**. Never use the secret key here.
@@ -35,7 +35,7 @@ On a host such as Vercel, put the same three values in the project's environment
 
 Email links use Supabase's default templates and must be opened in the browser that requested them. To allow any device, point the templates at `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=signup&next=/dashboard` (and `type=recovery&next=/reset-password` for resets).
 
-Supabase enforces the rate limits on login and email. Review them under **Authentication > Rate Limits** before launch, and set up your own SMTP provider, because the built-in one is for testing only.
+Supabase enforces the rate limits on login and email. Review them under **Authentication > Rate Limits** before launch. New people can't download until they can log in, so either set up your own SMTP provider (the built-in one only sends to your own team) or turn off **Confirm email** under **Authentication > Sign In / Providers > Email**.
 
 ## How it fits together
 
@@ -67,6 +67,7 @@ supabase/migrations/   Database table, storage bucket, and access rules
 - **Photos stay local until someone saves.** The draft lives in IndexedDB. Uploads are re-encoded in the browser, which also strips location metadata. Photos are only sent when a signed-in person presses Save or makes a QR code.
 - **A save can't break the last one.** Files never change once stored; an edited photo gets a new id. `startSave` says which files are missing, the browser sends them one at a time, and `finishSave` switches the project over and deletes unused files. The last save wins if two devices edit the same project.
 - **QR codes upload one picture.** Making a code stores the finished strip, never the original photos, for 7 days. `/s/[id]` looks up the short link and redirects to the file; visitors can open a link they know but can't list any. The Share button hands the picture to the phone's own share sheet and uploads nothing.
+- **Downloading needs an account.** `download-slot.tsx` checks the session on the server and shows either the download options or a login prompt. The picture is made in the browser, so this is a prompt and not protection: a screenshot or someone who knows the developer tools gets around it. Login and registration return to the strip through `?next=`.
 - **Saved frames live in the browser.** `own-frames.ts` keeps a look with its stickers and text, never photos or the caption, in `localStorage` (up to 20). A strip copies the look, so deleting a frame changes no strip. Objects from a frame have ids starting with `frame-`, which lets another frame replace them without touching objects the person added.
 - **Brand files.** `brand/` holds the logo for use elsewhere. The site draws it in `components/logo.tsx` and `app/icon.svg`. Link previews use `public/link-preview.jpg`, which is in Indonesian because the apps that fetch it always get the main language.
 - **Indonesian first, English in Settings.** Components write English and wrap it in `t()`; `src/i18n/id.ts` maps each text to Indonesian. A text without a translation fails the type check. `proxy.ts` reads the `lang` cookie and serves `app/[lang]` behind the same address, so links work in either language.

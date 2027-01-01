@@ -10,7 +10,6 @@ import { StripCanvas } from "@/features/photobooth/strip-canvas";
 import { useT } from "@/i18n/client";
 import type { Message } from "@/i18n/translate";
 import { CropDialog } from "./crop-dialog";
-import { DownloadDialog } from "./download-dialog";
 import { HistoryButtons, useHistoryKeys } from "./history-buttons";
 import { ItemLayer } from "./item-layer";
 import { StickersPanel, TextPanel } from "./item-panels";
@@ -45,8 +44,8 @@ function useEditorHistory() {
   useHistoryKeys();
 }
 
-/** `save` and `qr` need an account. They come from the server, which knows who is signed in. */
-export function Editor({ save, qr }: { save: React.ReactNode; qr: React.ReactNode }) {
+/** `save` and `download` need an account. They come from the server, which knows who is signed in. */
+export function Editor({ save, download }: { save: React.ReactNode; download: React.ReactNode }) {
   const t = useT();
   useEditorHistory();
   const { design, photos, used, slots, missing, takenAt } = useStrip();
@@ -148,7 +147,7 @@ export function Editor({ save, qr }: { save: React.ReactNode; qr: React.ReactNod
         {/* On small screens the strip needs the height, so Download floats beside it. */}
         <HistoryButtons className="absolute top-0 left-0 z-10 grid gap-1.5 lg:hidden" />
         <div className="absolute top-0 right-0 z-10 grid gap-1.5 lg:hidden">
-          <DownloadDialog disabled={missing > 0} qr={qr} />
+          {download}
           {save}
         </div>
 
@@ -181,7 +180,7 @@ export function Editor({ save, qr }: { save: React.ReactNode; qr: React.ReactNod
           <HistoryButtons className="flex gap-1.5 max-lg:hidden" />
           <div className="flex gap-1.5 max-lg:hidden">
             {save}
-            <DownloadDialog disabled={missing > 0} qr={qr} />
+            {download}
           </div>
         </div>
       </section>

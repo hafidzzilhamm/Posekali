@@ -82,10 +82,11 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
   const supabase = await createSupabase();
   if (!supabase) return NOT_CONFIGURED;
   const { name, email, password } = parsed.data;
+  const next = safeNext(form.get("next"));
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { name }, emailRedirectTo: await callbackUrl("/dashboard") },
+    options: { data: { name }, emailRedirectTo: await callbackUrl(next) },
   });
   // Same answer for an address that is taken, so this form can't be used to look people up.
   if (error && error.code !== "user_already_exists" && error.code !== "email_exists") {
@@ -93,7 +94,7 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
   }
   if (data?.session) {
     revalidatePath("/", "layout");
-    redirect("/dashboard");
+    redirect(next);
   }
   return {
     success: "Check {email} for a link to confirm your account. If you already have one, log in instead.",

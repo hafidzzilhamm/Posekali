@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
+import { LoginLinks } from "@/features/auth/login-links";
 import { useStudio } from "@/features/studio/store";
 import { useT } from "@/i18n/client";
 import { type Message, Problem } from "@/i18n/translate";
@@ -106,18 +107,7 @@ export function SaveDialog({ signedIn }: { signedIn: boolean }) {
           title={t("Log in to save projects")}
           description={t("A free account keeps your strips so you can edit them later on any device. This strip stays on this device while you log in.")}
         >
-          <div className="flex flex-wrap justify-end gap-2">
-            <DialogClose asChild>
-              <Button asChild variant="glass">
-                <Link href="/register">{t("Create account")}</Link>
-              </Button>
-            </DialogClose>
-            <DialogClose asChild>
-              <Button asChild>
-                <Link href="/login?next=/studio/editor">{t("Log in")}</Link>
-              </Button>
-            </DialogClose>
-          </div>
+          <LoginLinks />
         </DialogContent>
       )}
     </Dialog>

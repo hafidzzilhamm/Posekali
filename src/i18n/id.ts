@@ -27,7 +27,8 @@ export const id = {
 
   // Landing page
   "Make your own photo strip": "Bikin foto strip sendiri",
-  "Use your phone or laptop camera, or photos you already have. Pick a style and download the strip. It's free, and you don't need an account.": "Foto langsung dari HP atau laptop, atau pakai foto dari galeri. Pilih tema, lalu unduh stripnya. Gratis, tanpa daftar.",
+  "Use your phone or laptop camera, or photos you already have. It's all free. You only need an account to download, save, or share your strip.":
+    "Foto langsung dari HP atau laptop, atau pakai foto dari galeri. Semuanya gratis. Kamu baru perlu akun kalau mau mengunduh, menyimpan, atau membagikan stripnya.",
   "Start Your Photobooth": "Mulai foto",
   "See templates": "Lihat template",
   "best day ever": "hari ini seru banget",
@@ -414,7 +415,6 @@ export const id = {
   "Three photo strips of a cat and a dog, each in a different frame":
     "Tiga foto strip kucing dan anjing dengan frame yang berbeda",
   "QR code": "Kode QR",
-  "to send this strip to another phone with a QR code.": "untuk membuat kode QR, supaya strip ini bisa dibuka di HP lain.",
   "QR code that opens your strip": "Kode QR untuk membuka strip ini",
   "Scan it to open the strip on another phone. Anyone with the link can see it for {days} days.":
     "Scan untuk membuka strip ini di HP lain. Siapa pun yang punya link-nya bisa melihat selama {days} hari.",
@@ -443,6 +443,8 @@ export const id = {
   "Uploading {n} of {total}…": "Mengunggah {n} dari {total}…",
   "Saved.": "Tersimpan.",
   "See your projects": "Lihat strip tersimpan",
+  "Log in to download or share": "Masuk untuk mengunduh atau membagikan",
+  "An account is free. This strip stays on this device while you log in.": "Akunnya gratis. Strip ini tidak hilang waktu kamu masuk.",
   "Log in to save projects": "Masuk untuk menyimpan strip",
   "A free account keeps your strips so you can edit them later on any device. This strip stays on this device while you log in.":
     "Dengan akun gratis, strip bisa dibuka dan diedit lagi dari HP atau laptop lain. Strip ini tidak hilang waktu kamu masuk.",

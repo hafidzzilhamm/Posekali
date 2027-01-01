@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Segmented } from "@/components/ui/segmented";
 import { site } from "@/config/site";
+import { LoginLinks } from "@/features/auth/login-links";
 import { getLayout } from "@/features/photobooth/layouts";
 import { exportStrip, type ExportFormat } from "@/features/photobooth/render";
 import { StripCanvas } from "@/features/photobooth/strip-canvas";
@@ -43,9 +44,10 @@ function useCanShare() {
   );
 }
 
-export function DownloadDialog({ disabled, qr }: { disabled: boolean; qr: React.ReactNode }) {
+/** When `locked`, it shows the finished strip and asks the person to log in instead of offering files. */
+export function DownloadDialog({ locked, qr }: { locked: boolean; qr: React.ReactNode }) {
   const t = useT();
-  const { design, used, takenAt } = useStrip();
+  const { design, used, missing, takenAt } = useStrip();
   const layout = getLayout(design.layoutId);
   const [format, setFormat] = useState<ExportFormat>("png");
   const [size, setSize] = useState<"1" | "2">("2");
@@ -112,7 +114,7 @@ export function DownloadDialog({ disabled, qr }: { disabled: boolean; qr: React.
     <Dialog onOpenChange={() => setState("idle")}>
       <DialogTrigger asChild>
         {/* On small screens the button sits beside the strip, where only the icon fits. */}
-        <Button disabled={disabled} className="max-lg:size-11 max-lg:px-0">
+        <Button disabled={missing > 0} className="max-lg:size-11 max-lg:px-0">
           <Download /> <span className="max-lg:sr-only">{t("Download")}</span>
         </Button>
       </DialogTrigger>
@@ -133,52 +135,62 @@ export function DownloadDialog({ disabled, qr }: { disabled: boolean; qr: React.
             </StripStage>
             )}
           </div>
-          <div className="grid content-center gap-4 sm:gap-5">
-            {narrow && (
-              <div className="grid gap-2">
-                <span className="text-sm font-semibold">{t("Layout")}</span>
-                <Segmented label={t("Layout")} value={sheet} options={sheets.map((o) => ({ ...o, label: t(o.label) }))} onChange={setSheet} />
-                {copies === 2 && (
-                  <p className="text-sm text-ink-soft">{t("Two strips on a 4 × 6 in (4R) photo print. Cut it down the middle.")}</p>
+          {locked ? (
+            <div className="grid content-center gap-4">
+              <p className="text-lg font-bold">{t("Log in to download or share")}</p>
+              <p className="text-ink-soft">{t("An account is free. This strip stays on this device while you log in.")}</p>
+              <LoginLinks />
+            </div>
+          ) : (
+            <>
+              <div className="grid content-center gap-4 sm:gap-5">
+                {narrow && (
+                  <div className="grid gap-2">
+                    <span className="text-sm font-semibold">{t("Layout")}</span>
+                    <Segmented label={t("Layout")} value={sheet} options={sheets.map((o) => ({ ...o, label: t(o.label) }))} onChange={setSheet} />
+                    {copies === 2 && (
+                      <p className="text-sm text-ink-soft">{t("Two strips on a 4 × 6 in (4R) photo print. Cut it down the middle.")}</p>
+                    )}
+                  </div>
                 )}
+                <div className="grid gap-2">
+                  <span className="text-sm font-semibold">{t("Format")}</span>
+                  <Segmented label={t("Format")} value={format} options={formats} onChange={setFormat} />
+                  <p className="text-sm text-ink-soft">
+                    {t(format === "png" ? "Best quality, larger file." : "Smaller file, easier to send.")}
+                  </p>
+                </div>
+                <div className="grid gap-2">
+                  <span className="text-sm font-semibold">{t("Size")}</span>
+                  <Segmented label={t("Size")} value={size} options={sizes.map((o) => ({ ...o, label: t(o.label) }))} onChange={setSize} />
+                  <p className="text-sm text-ink-soft">
+                    {t("{w} × {h} pixels, {dpi} dpi at {size}", {
+                      w: layout.width * copies * scale,
+                      h: layout.height * scale,
+                      dpi: 300 * scale,
+                      size: t(copies === 2 ? "4 × 6 in" : layout.size),
+                    })}
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <Button size="lg" onClick={download} disabled={state === "working"} className="flex-1 px-4">
+                    {t(state === "working" ? "Preparing…" : "Download")}
+                  </Button>
+                  {canShare && (
+                    <Button size="lg" variant="glass" onClick={share} disabled={state === "working"} className="flex-1 px-4">
+                      <Share2 /> {t("Share")}
+                    </Button>
+                  )}
+                </div>
+                <p role="status" className="min-h-5 text-sm">
+                  {state === "ready" && t("It's ready. Tap Share once more.")}
+                  {state === "done" && t("Downloaded. Check your downloads folder.")}
+                  {typeof state === "object" && <span className="text-danger">{t(state.error)}</span>}
+                </p>
               </div>
-            )}
-            <div className="grid gap-2">
-              <span className="text-sm font-semibold">{t("Format")}</span>
-              <Segmented label={t("Format")} value={format} options={formats} onChange={setFormat} />
-              <p className="text-sm text-ink-soft">
-                {t(format === "png" ? "Best quality, larger file." : "Smaller file, easier to send.")}
-              </p>
-            </div>
-            <div className="grid gap-2">
-              <span className="text-sm font-semibold">{t("Size")}</span>
-              <Segmented label={t("Size")} value={size} options={sizes.map((o) => ({ ...o, label: t(o.label) }))} onChange={setSize} />
-              <p className="text-sm text-ink-soft">
-                {t("{w} × {h} pixels, {dpi} dpi at {size}", {
-                  w: layout.width * copies * scale,
-                  h: layout.height * scale,
-                  dpi: 300 * scale,
-                  size: t(copies === 2 ? "4 × 6 in" : layout.size),
-                })}
-              </p>
-            </div>
-            <div className="flex gap-2">
-              <Button size="lg" onClick={download} disabled={state === "working"} className="flex-1 px-4">
-                {t(state === "working" ? "Preparing…" : "Download")}
-              </Button>
-              {canShare && (
-                <Button size="lg" variant="glass" onClick={share} disabled={state === "working"} className="flex-1 px-4">
-                  <Share2 /> {t("Share")}
-                </Button>
-              )}
-            </div>
-            <p role="status" className="min-h-5 text-sm">
-              {state === "ready" && t("It's ready. Tap Share once more.")}
-              {state === "done" && t("Downloaded. Check your downloads folder.")}
-              {typeof state === "object" && <span className="text-danger">{t(state.error)}</span>}
-            </p>
-          </div>
-          <div className="sm:col-span-2">{qr}</div>
+              {qr && <div className="sm:col-span-2">{qr}</div>}
+            </>
+          )}
         </div>
       </DialogContent>
     </Dialog>

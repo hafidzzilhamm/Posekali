@@ -25,6 +25,14 @@ async function LoginForm({ searchParams }: Props) {
         </p>
       )}
       <AuthForm action={logIn} fields={["email", "password"]} submit="Log in" next={target} />
+      <div className="mt-5 flex flex-wrap justify-between gap-3 text-sm">
+        <Link href="/forgot-password" className={authLink}>
+          {t("Forgot your password?")}
+        </Link>
+        <Link href={`/register?next=${encodeURIComponent(target)}`} className={authLink}>
+          {t("Create an account")}
+        </Link>
+      </div>
     </>
   );
 }
@@ -33,17 +41,9 @@ export default async function LoginPage({ searchParams }: Props) {
   const t = await getT();
   return (
     <AuthCard title={t("Log in")}>
-      <Suspense fallback={<div className="h-56" />}>
+      <Suspense fallback={<div className="h-64" />}>
         <LoginForm searchParams={searchParams} />
       </Suspense>
-      <div className="mt-5 flex flex-wrap justify-between gap-3 text-sm">
-        <Link href="/forgot-password" className={authLink}>
-          {t("Forgot your password?")}
-        </Link>
-        <Link href="/register" className={authLink}>
-          {t("Create an account")}
-        </Link>
-      </div>
     </AuthCard>
   );
 }
