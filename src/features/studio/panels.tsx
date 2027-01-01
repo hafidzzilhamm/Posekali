@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 import { FramePicker } from "./frame-picker";
 import { Group } from "./group";
+import { OwnFrames, SaveFrameButton } from "./own-frames";
 import { PhotoList } from "./photo-list";
 import { useStudio } from "./store";
 import { SurpriseButton } from "./surprise-button";
@@ -43,7 +44,9 @@ export function StylePanel() {
       </Group>
       <Group title={t("Frame")}>
         <FramePicker />
+        <SaveFrameButton className="mt-3 w-full" />
       </Group>
+      <OwnFrames />
     </>
   );
 }
@@ -152,6 +155,7 @@ export function MixPanel() {
       <Group title={t("Decoration")}>
         <DecorPicker value={design.decor} onChange={(decor) => mix({ decor })} />
       </Group>
+      <SaveFrameButton className="w-full" />
     </>
   );
 }

@@ -29,6 +29,10 @@ export const ITEM_SIZE = { sticker: { min: 50, max: 900 }, text: { min: 24, max:
 export const MAX_ITEMS = 40;
 export const TEXT_MAX = 80;
 
+/** Objects that came with a saved frame, as opposed to ones the person added to this strip. */
+export const FRAME_ITEM = "frame-";
+export const isFrameItem = (item: Item) => item.id.startsWith(FRAME_ITEM);
+
 const LINE_HEIGHT = 1.08;
 
 type NewItem = Omit<StickerItem, "id" | "x" | "y" | "rotation"> | Omit<TextItem, "id" | "x" | "y" | "rotation">;

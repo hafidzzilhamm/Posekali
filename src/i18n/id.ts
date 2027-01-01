@@ -214,6 +214,23 @@ export const id = {
   Favorites: "Favorit",
   "No favorites yet. Tap the heart on a frame to keep it here.": "Belum ada favorit. Ketuk ikon hati di frame untuk menyimpannya di sini.",
 
+  "My frames": "Frame buatanku",
+  "Save as my frame": "Simpan jadi frame",
+  "Keeps the paper, decoration, lettering, filter, edges, stickers, and text on this device. Your photos aren't part of it.":
+    "Menyimpan kertas, hiasan, huruf, filter, tepi, stiker, dan teks di perangkat ini. Fotomu tidak ikut disimpan.",
+  "Frame name": "Nama frame",
+  "Birthday, class of 2027, our anniversary": "Ulang tahun, kelas 12 IPA, anniversary",
+  "You already have a frame with this name. Saving replaces it.": "Sudah ada frame dengan nama ini. Kalau disimpan, frame lama diganti.",
+  "Save frame": "Simpan frame",
+  "Replace frame": "Ganti frame",
+  "Give the frame a name.": "Beri nama framenya dulu.",
+  "You have too many frames. Delete one first.": "Framemu sudah terlalu banyak. Hapus satu dulu.",
+  "This browser isn't letting us save the frame.": "Browser ini tidak mengizinkan penyimpanan frame.",
+  "The frame will be gone for good. Strips that already use it keep their look.":
+    "Frame ini akan hilang selamanya. Strip yang sudah memakainya tidak berubah.",
+  "Keep frame": "Jangan hapus",
+  "Delete frame": "Hapus frame",
+
   // Camera
   "Pose ideas": "Ide pose",
   "Peace sign next to your eye": "Tanda peace di samping mata",

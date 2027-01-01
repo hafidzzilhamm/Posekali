@@ -1,6 +1,6 @@
 import type { Message } from "@/i18n/translate";
 import type { DecorId } from "./decor";
-import type { Item } from "./items";
+import { isFrameItem, type Item } from "./items";
 import type { LayoutId } from "./layouts";
 import { SPACING } from "./layouts";
 import { loadFonts, type LetteringId } from "./lettering";
@@ -161,14 +161,17 @@ export function designFor(styleId: StyleId, frameId?: string): Design {
 /** Switches the frame but keeps everything the person added or set themselves. */
 export function applyFrame(design: Design, styleId: StyleId, frameId?: string): Design {
   const { layoutId, spacing, caption, adjust, border, items } = design;
-  return { ...designFor(styleId, frameId), layoutId, spacing, caption, adjust, border, items };
+  const own = items.filter((item) => !isFrameItem(item));
+  return { ...designFor(styleId, frameId), layoutId, spacing, caption, adjust, border, items: own };
 }
 
 /** Back to the frame as it was designed, in the same layout. A custom mix keeps its paper and decoration. */
 export function resetDesign(design: Design): Design {
   const { layoutId, styleId, frameId, paper, decor, lettering } = design;
   const fresh = { ...designFor(styleId, frameId), layoutId };
-  return frameId ? fresh : { ...fresh, frameId, paper, decor, lettering, look: "none" };
+  // A saved frame that has since been deleted counts as a mix too.
+  const known = getStyle(styleId).frames.some((f) => f.id === frameId);
+  return known ? fresh : { ...fresh, frameId, paper, decor, lettering, look: "none" };
 }
 
 export function loadDesignFonts(design: Design) {

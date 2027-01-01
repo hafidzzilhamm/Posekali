@@ -11,10 +11,12 @@ import {
   type TextItem,
 } from "@/features/photobooth/items";
 import { getLayout } from "@/features/photobooth/layouts";
+import { resetToOwnFrame } from "@/features/photobooth/own-frames";
 import { applyFrame, designFor, resetDesign, type Design, type StyleId } from "@/features/photobooth/styles";
 import { deleteDraft, readDraft, writeDraft, type ProjectLink, type StoredPhoto } from "./draft-db";
 import { emptyHistory, record, redo, undo, type History, type Snapshot } from "./history";
 import type { PreparedImage } from "./prepare-image";
+import { prefsStore } from "./prefs";
 
 export type Photo = PreparedImage & { id: string; crop: Crop; takenAt: number };
 
@@ -198,10 +200,13 @@ export const useStudio = create<StudioState>((set, get) => {
     redo: () => travel(redo),
     resetEdits: () =>
       change(
-        ({ design, photos }) => ({
-          design: resetDesign(design),
-          photos: photos.map((p) => ({ ...p, crop: defaultCrop })),
-        }),
+        ({ design, photos }) => {
+          const frame = prefsStore.getState().ownFrames.find((f) => f.id === design.frameId);
+          return {
+            design: frame ? resetToOwnFrame(design, frame) : resetDesign(design),
+            photos: photos.map((p) => ({ ...p, crop: defaultCrop })),
+          };
+        },
         { selectedId: null },
       ),
 

@@ -13,6 +13,7 @@ import { getStyle, styles } from "@/features/photobooth/styles";
 import { useT } from "@/i18n/client";
 import { FavoriteButton, FrameShelf } from "./favorites";
 import { FramePicker } from "./frame-picker";
+import { OwnFrames, SaveFrameButton } from "./own-frames";
 import { StripStage } from "./strip-stage";
 import { SurpriseButton } from "./surprise-button";
 import { useStudio } from "./store";
@@ -79,6 +80,7 @@ export function StyleStudio() {
           </div>
         </div>
 
+        <OwnFrames />
         <FrameShelf />
 
         <div>
@@ -87,6 +89,7 @@ export function StyleStudio() {
             <FavoriteButton frameId={design.frameId} />
           </div>
           <FramePicker />
+          <SaveFrameButton className="mt-3" />
         </div>
 
         <div>
