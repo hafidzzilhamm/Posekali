@@ -1,0 +1,91 @@
+"use client";
+
+import { useState } from "react";
+import { Download } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Segmented } from "@/components/ui/segmented";
+import { site } from "@/config/site";
+import { getLayout } from "@/features/photobooth/layouts";
+import { loadFamilies } from "@/features/photobooth/lettering";
+import { exportStrip, type ExportFormat } from "@/features/photobooth/render";
+import { StripCanvas } from "@/features/photobooth/strip-canvas";
+import { StripStage } from "./strip-stage";
+import { useStrip } from "./use-strip";
+
+const formats = [
+  { value: "png", label: "PNG" },
+  { value: "jpeg", label: "JPEG" },
+] as const;
+
+const sizes = [
+  { value: "1", label: "Standard" },
+  { value: "2", label: "High resolution" },
+] as const;
+
+export function DownloadDialog({ disabled }: { disabled: boolean }) {
+  const { design, used, takenAt } = useStrip();
+  const layout = getLayout(design.layoutId);
+  const [format, setFormat] = useState<ExportFormat>("png");
+  const [size, setSize] = useState<"1" | "2">("2");
+  const [state, setState] = useState<"idle" | "working" | "done" | { error: string }>("idle");
+  const scale = Number(size);
+
+  const download = async () => {
+    setState("working");
+    try {
+      const families = await loadFamilies(design.lettering, design.caption);
+      const input = { design, photos: used, families, takenAt: new Date(takenAt ?? Date.now()) };
+      const blob = await exportStrip(input, format, scale);
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `${site.name.toLowerCase().replace(/\W+/g, "-")}-${design.styleId}-${layout.id}.${format === "jpeg" ? "jpg" : "png"}`;
+      link.click();
+      // Safari reads the blob after the click returns.
+      setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+      setState("done");
+    } catch (error) {
+      setState({ error: error instanceof Error ? error.message : "The download didn't finish. Try again." });
+    }
+  };
+
+  return (
+    <Dialog onOpenChange={() => setState("idle")}>
+      <DialogTrigger asChild>
+        <Button disabled={disabled}>
+          <Download /> Download
+        </Button>
+      </DialogTrigger>
+      <DialogContent title="Download your strip" className="max-w-2xl">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-[minmax(0,1fr)_17rem]">
+          <StripStage layoutId={design.layoutId} className="h-[26dvh] sm:h-[26rem]">
+            <StripCanvas design={design} photos={used} takenAt={takenAt} label="Your finished strip" />
+          </StripStage>
+          <div className="grid content-center gap-4 sm:gap-5">
+            <div className="grid gap-2">
+              <span className="text-sm font-semibold">Format</span>
+              <Segmented label="Format" value={format} options={formats} onChange={setFormat} />
+              <p className="text-sm text-ink-soft">
+                {format === "png" ? "Best quality, larger file." : "Smaller file, easier to send."}
+              </p>
+            </div>
+            <div className="grid gap-2">
+              <span className="text-sm font-semibold">Size</span>
+              <Segmented label="Size" value={size} options={sizes} onChange={setSize} />
+              <p className="text-sm text-ink-soft">
+                {layout.width * scale} × {layout.height * scale} pixels, {300 * scale} dpi at {layout.size}
+              </p>
+            </div>
+            <Button size="lg" onClick={download} disabled={state === "working"}>
+              {state === "working" ? "Preparing…" : "Download"}
+            </Button>
+            <p role="status" className="min-h-5 text-sm">
+              {state === "done" && "Downloaded. Check your downloads folder."}
+              {typeof state === "object" && <span className="text-danger">{state.error}</span>}
+            </p>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
