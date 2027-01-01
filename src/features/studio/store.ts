@@ -12,7 +12,7 @@ import {
 } from "@/features/photobooth/items";
 import { getLayout } from "@/features/photobooth/layouts";
 import { applyFrame, designFor, resetDesign, type Design, type StyleId } from "@/features/photobooth/styles";
-import { deleteDraft, readDraft, writeDraft } from "./draft-db";
+import { deleteDraft, readDraft, writeDraft, type ProjectLink, type StoredPhoto } from "./draft-db";
 import { emptyHistory, record, redo, undo, type History, type Snapshot } from "./history";
 import type { PreparedImage } from "./prepare-image";
 
@@ -28,6 +28,8 @@ type StudioState = Snapshot & {
   history: History | null;
   /** The sticker or text being edited. */
   selectedId: string | null;
+  /** The account project being edited, if any. */
+  project: ProjectLink | null;
 
   load: () => Promise<void>;
   setDesign: (patch: Partial<Design>) => void;
@@ -58,6 +60,9 @@ type StudioState = Snapshot & {
   redo: () => void;
   /** Removes every edit but keeps the photos and the layout. */
   resetEdits: () => void;
+  /** Replaces the strip on this device with a saved project. */
+  openProject: (project: ProjectLink, design: Design, photos: Photo[]) => void;
+  setProject: (project: ProjectLink | null) => void;
   /** Deletes the strip and its photos from this device. */
   reset: () => Promise<void>;
 };
@@ -69,7 +74,15 @@ const toPhoto = (image: PreparedImage): Photo => ({
   takenAt: Date.now(),
 });
 
+export async function decodePhoto(photo: StoredPhoto, blob: Blob): Promise<Photo> {
+  return { ...photo, blob, url: URL.createObjectURL(blob), image: await createImageBitmap(blob) };
+}
+
+const changed = (project: ProjectLink | null) => (project && !project.dirty ? { ...project, dirty: true } : project);
+
 const initialDesign = designFor("korean");
+
+let loading: Promise<void> | undefined;
 
 export const useStudio = create<StudioState>((set, get) => {
   /** Every edit goes through here, so that none of them can miss the undo history. */
@@ -78,7 +91,7 @@ export const useStudio = create<StudioState>((set, get) => {
       const before: Snapshot = { design: s.design, photos: s.photos };
       const after: Snapshot = { ...before, ...edit(before) };
       if (after.design === before.design && after.photos === before.photos) return extra ?? s;
-      return { ...after, ...extra, history: s.history && record(s.history, before, after, Date.now()) };
+      return { ...after, ...extra, project: changed(s.project), history: s.history && record(s.history, before, after, Date.now()) };
     });
 
   const changeItems = (edit: (items: Item[]) => Item[], extra?: Partial<StudioState>) =>
@@ -89,7 +102,34 @@ export const useStudio = create<StudioState>((set, get) => {
     const result = history && go(history, { design, photos });
     if (!result) return;
     const stillThere = result.snapshot.design.items.some((i) => i.id === selectedId);
-    set({ ...result.snapshot, history: result.history, selectedId: stillThere ? selectedId : null });
+    set({ ...result.snapshot, project: changed(get().project), history: result.history, selectedId: stillThere ? selectedId : null });
+  };
+
+  const restore = async () => {
+    set({ status: "loading" });
+    try {
+      const saved = await readDraft();
+      if (saved) {
+        const photos = await Promise.all(
+          saved.draft.photos.map(async (p): Promise<Photo | null> => {
+            const blob = saved.blobs.get(p.id);
+            return blob ? decodePhoto(p, blob) : null;
+          }),
+        );
+        // Drafts from older versions lack newer fields, so start from the defaults.
+        set({
+          design: { ...initialDesign, ...saved.draft.design },
+          photos: photos.filter((p) => p !== null),
+          project: saved.draft.project ?? null,
+        });
+      }
+    } catch (error) {
+      console.warn("Could not read the saved draft", error);
+      set({ canSave: false });
+    }
+    set({ status: "ready" });
+    // Drops photos that were only being kept for undo when the page closed.
+    if (get().photos.length) saveNow();
   };
 
   return {
@@ -99,31 +139,10 @@ export const useStudio = create<StudioState>((set, get) => {
     photos: [],
     history: null,
     selectedId: null,
+    project: null,
 
-    load: async () => {
-      if (get().status !== "empty") return;
-      set({ status: "loading" });
-      try {
-        const saved = await readDraft();
-        if (saved) {
-          const photos = await Promise.all(
-            saved.draft.photos.map(async (p): Promise<Photo | null> => {
-              const blob = saved.blobs.get(p.id);
-              if (!blob) return null;
-              return { ...p, blob, url: URL.createObjectURL(blob), image: await createImageBitmap(blob) };
-            }),
-          );
-          // Drafts from older versions lack newer fields, so start from the defaults.
-          set({ design: { ...initialDesign, ...saved.draft.design }, photos: photos.filter((p) => p !== null) });
-        }
-      } catch (error) {
-        console.warn("Could not read the saved draft", error);
-        set({ canSave: false });
-      }
-      set({ status: "ready" });
-      // Drops photos that were only being kept for undo when the page closed.
-      if (get().photos.length) saveNow();
-    },
+    // Everyone who asks waits for the same load, so nobody mistakes "still loading" for "no strip".
+    load: () => (loading ??= restore()),
 
     setDesign: (patch) => change(({ design }) => ({ design: { ...design, ...patch } })),
     mix: (patch) => change(({ design }) => ({ design: { ...design, ...patch, styleId: "custom", frameId: "" } })),
@@ -150,7 +169,8 @@ export const useStudio = create<StudioState>((set, get) => {
         const copies = Array.from({ length: missing }, (_, i) => ({ ...s.photos[i % s.photos.length], id: uid() }));
         return { photos: [...s.photos, ...copies] };
       }),
-    clearPhotos: () => set((s) => ({ photos: [], history: s.history && emptyHistory })),
+    // Starting over makes a new strip, so that a later save can't overwrite the project.
+    clearPhotos: () => set((s) => ({ photos: [], project: null, history: s.history && emptyHistory })),
 
     addItem: (item) => {
       const { items } = get().design;
@@ -185,14 +205,23 @@ export const useStudio = create<StudioState>((set, get) => {
         { selectedId: null },
       ),
 
+    openProject: (project, design, photos) =>
+      set((s) => ({ project, design, photos, selectedId: null, history: s.history && emptyHistory })),
+    setProject: (project) => set({ project }),
+
     reset: async () => {
-      set((s) => ({ design: initialDesign, photos: [], selectedId: null, history: s.history && emptyHistory }));
+      set((s) => ({ design: initialDesign, photos: [], project: null, selectedId: null, history: s.history && emptyHistory }));
       // Wait for a save in progress, or it could put the photos back.
       await saving;
       await deleteDraft();
     },
   };
 });
+
+/** True when opening something else would lose work. */
+export function hasUnsavedStrip({ photos, project }: StudioState) {
+  return photos.length > 0 && (!project || project.dirty);
+}
 
 /** Every photo still reachable, including through undo. */
 function reachablePhotos({ photos, history }: StudioState): Photo[] {
@@ -209,12 +238,13 @@ function saveNow() {
   clearTimeout(saveTimer);
   saveTimer = undefined;
   const state = useStudio.getState();
-  const { design, photos, status, canSave } = state;
+  const { design, photos, project, status, canSave } = state;
   if (status !== "ready" || !canSave) return;
   const draft = {
     version: 1 as const,
     design,
     photos: photos.map(({ id, w, h, crop, takenAt }) => ({ id, w, h, crop, takenAt })),
+    project,
     savedAt: Date.now(),
   };
   const blobs = new Map(reachablePhotos(state).map((p) => [p.id, p.blob]));
@@ -234,6 +264,8 @@ if (typeof window !== "undefined") {
       for (const { url } of reachablePhotos(previous)) if (!inUse.has(url)) URL.revokeObjectURL(url);
     }
     if (state.status !== "ready") return;
+    // At once: a stale link would claim the strip is saved after its project was deleted.
+    if (state.project !== previous.project) return saveNow();
     if (state.design === previous.design && state.photos === previous.photos) return;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(saveNow, 350);

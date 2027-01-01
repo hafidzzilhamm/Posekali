@@ -202,9 +202,18 @@ export function renderStrip(canvas: HTMLCanvasElement, input: RenderInput, scale
 
 export type ExportFormat = "png" | "jpeg";
 
-export function exportStrip(input: RenderInput, format: ExportFormat, scale: number): Promise<Blob> {
-  const canvas = createCanvas(1, 1);
+/** `copies` 2 puts two strips side by side on one sheet, ready to print and cut. */
+export function exportStrip(input: RenderInput, format: ExportFormat, scale: number, copies: 1 | 2 = 1): Promise<Blob> {
+  let canvas = createCanvas(1, 1);
   renderStrip(canvas, input, scale);
+  if (copies === 2) {
+    const strip = canvas;
+    canvas = createCanvas(strip.width * 2, strip.height);
+    const ctx = context(canvas);
+    ctx.drawImage(strip, 0, 0);
+    ctx.drawImage(strip, strip.width, 0);
+    strip.width = strip.height = 0;
+  }
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => {

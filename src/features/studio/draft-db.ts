@@ -6,7 +6,16 @@ import type { Design } from "@/features/photobooth/styles";
  * that moving a slider rewrites a little JSON, not every photo.
  */
 export type StoredPhoto = { id: string; w: number; h: number; crop: Crop; takenAt: number };
-export type StoredDraft = { version: 1; design: Design; photos: StoredPhoto[]; savedAt: number };
+/** The saved project this strip came from. `dirty` means it has changes that aren't saved there. */
+export type ProjectLink = { id: string; name: string; dirty: boolean };
+export type StoredDraft = {
+  version: 1;
+  design: Design;
+  photos: StoredPhoto[];
+  /** Missing in drafts from before projects existed. */
+  project?: ProjectLink | null;
+  savedAt: number;
+};
 
 const DRAFT_KEY = "draft";
 const STORE = "studio";

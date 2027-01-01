@@ -64,7 +64,7 @@ export default function SettingsPage() {
           <Row title="Theme" hint="How the site looks. Your strips aren't affected.">
             <ThemeSetting />
           </Row>
-          <Row title="Photos on this device" hint="Your strip in progress is kept in this browser and nowhere else.">
+          <Row title="Photos on this device" hint="Your strip in progress is kept in this browser. Projects you saved to your account aren't affected.">
             <DeletePhotosSetting />
           </Row>
           <Suspense fallback={<div className="h-32 border-t" />}>

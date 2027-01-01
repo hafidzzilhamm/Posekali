@@ -23,23 +23,32 @@ const sizes = [
   { value: "2", label: "High resolution" },
 ] as const;
 
+const sheets = [
+  { value: "1", label: "One strip" },
+  { value: "2", label: "Print sheet" },
+] as const;
+
 export function DownloadDialog({ disabled }: { disabled: boolean }) {
   const { design, used, takenAt } = useStrip();
   const layout = getLayout(design.layoutId);
   const [format, setFormat] = useState<ExportFormat>("png");
   const [size, setSize] = useState<"1" | "2">("2");
+  const [sheet, setSheet] = useState<"1" | "2">("1");
   const [state, setState] = useState<"idle" | "working" | "done" | { error: string }>("idle");
   const scale = Number(size);
+  // Cards already fill a 4 × 6 in sheet. Two strips fill one together.
+  const narrow = layout.width === 600;
+  const copies = narrow && sheet === "2" ? 2 : 1;
 
   const download = async () => {
     setState("working");
     try {
       const families = await loadDesignFonts(design);
       const input = { design, photos: used, families, takenAt: new Date(takenAt ?? Date.now()) };
-      const blob = await exportStrip(input, format, scale);
+      const blob = await exportStrip(input, format, scale, copies);
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
-      link.download = `${site.name.toLowerCase().replace(/\W+/g, "-")}-${design.styleId}-${layout.id}.${format === "jpeg" ? "jpg" : "png"}`;
+      link.download = `${site.name.toLowerCase().replace(/\W+/g, "-")}-${design.styleId}-${layout.id}${copies === 2 ? "-print" : ""}.${format === "jpeg" ? "jpg" : "png"}`;
       link.click();
       // Safari reads the blob after the click returns.
       setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
@@ -59,10 +68,28 @@ export function DownloadDialog({ disabled }: { disabled: boolean }) {
       </DialogTrigger>
       <DialogContent title="Download your strip" className="max-w-2xl">
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-[minmax(0,1fr)_17rem]">
-          <StripStage layoutId={design.layoutId} className="h-[26dvh] sm:h-[26rem]">
-            <StripCanvas design={design} photos={used} takenAt={takenAt} label="Your finished strip" />
-          </StripStage>
+          {copies === 2 ? (
+            <StripStage layoutId="grid" className="h-[26dvh] sm:h-[26rem]">
+              <div className="grid grid-cols-2">
+                <StripCanvas design={design} photos={used} takenAt={takenAt} label="Two of your strips on one sheet" />
+                <StripCanvas design={design} photos={used} takenAt={takenAt} />
+              </div>
+            </StripStage>
+          ) : (
+            <StripStage layoutId={design.layoutId} className="h-[26dvh] sm:h-[26rem]">
+              <StripCanvas design={design} photos={used} takenAt={takenAt} label="Your finished strip" />
+            </StripStage>
+          )}
           <div className="grid content-center gap-4 sm:gap-5">
+            {narrow && (
+              <div className="grid gap-2">
+                <span className="text-sm font-semibold">Layout</span>
+                <Segmented label="Layout" value={sheet} options={sheets} onChange={setSheet} />
+                {copies === 2 && (
+                  <p className="text-sm text-ink-soft">Two strips on a 4 × 6 in (4R) photo print. Cut it down the middle.</p>
+                )}
+              </div>
+            )}
             <div className="grid gap-2">
               <span className="text-sm font-semibold">Format</span>
               <Segmented label="Format" value={format} options={formats} onChange={setFormat} />
@@ -74,7 +101,8 @@ export function DownloadDialog({ disabled }: { disabled: boolean }) {
               <span className="text-sm font-semibold">Size</span>
               <Segmented label="Size" value={size} options={sizes} onChange={setSize} />
               <p className="text-sm text-ink-soft">
-                {layout.width * scale} × {layout.height * scale} pixels, {300 * scale} dpi at {layout.size}
+                {layout.width * copies * scale} × {layout.height * scale} pixels, {300 * scale} dpi at{" "}
+                {copies === 2 ? "4 × 6 in" : layout.size}
               </p>
             </div>
             <Button size="lg" onClick={download} disabled={state === "working"}>

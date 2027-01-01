@@ -43,7 +43,8 @@ function useEditorHistory() {
   useHistoryKeys();
 }
 
-export function Editor() {
+/** `save` is the account control. It comes from the server, which knows who is signed in. */
+export function Editor({ save }: { save: React.ReactNode }) {
   useEditorHistory();
   const { design, photos, used, slots, missing, takenAt } = useStrip();
   const repeatPhotos = useStudio((s) => s.repeatPhotos);
@@ -141,8 +142,9 @@ export function Editor() {
 
         {/* On small screens the strip needs the height, so Download floats beside it. */}
         <HistoryButtons className="absolute top-0 left-0 z-10 grid gap-1.5 lg:hidden" />
-        <div className="absolute top-0 right-0 z-10 lg:hidden">
+        <div className="absolute top-0 right-0 z-10 grid gap-1.5 lg:hidden">
           <DownloadDialog disabled={missing > 0} />
+          {save}
         </div>
 
         <div
@@ -171,7 +173,8 @@ export function Editor() {
             </p>
           )}
           <HistoryButtons className="flex gap-1.5 max-lg:hidden" />
-          <div className="max-lg:hidden">
+          <div className="flex gap-1.5 max-lg:hidden">
+            {save}
             <DownloadDialog disabled={missing > 0} />
           </div>
         </div>

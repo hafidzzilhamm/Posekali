@@ -13,6 +13,7 @@ import { useStrip } from "./use-strip";
 export function DraftCard() {
   const status = useStudio((s) => s.status);
   const load = useStudio((s) => s.load);
+  const project = useStudio((s) => s.project);
   const { design, photos, used, slots, missing, takenAt } = useStrip();
   useEffect(() => void load(), [load]);
 
@@ -40,7 +41,12 @@ export function DraftCard() {
       <div className="grid justify-items-start gap-3">
         <h2 className="display text-3xl">Your strip in progress</h2>
         <p className="text-ink-soft">
-          {getStyle(design.styleId).name}, {used.length} of {slots} photos. Saved on this device only.
+          {getStyle(design.styleId).name}, {used.length} of {slots} photos.{" "}
+          {!project
+            ? "Saved on this device only."
+            : project.dirty
+              ? `Has changes that aren't saved to “${project.name}” yet.`
+              : `Saved as “${project.name}”.`}
         </p>
         <div className="mt-1 flex flex-wrap gap-2">
           <Button asChild>

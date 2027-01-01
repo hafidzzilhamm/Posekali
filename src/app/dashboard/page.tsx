@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { logOut } from "@/features/auth/actions";
 import { requireUser } from "@/features/auth/session";
+import { ProjectsSection } from "@/features/projects/projects-section";
 import { StyleLine } from "@/features/marketing/style-line";
 import { DraftCard } from "@/features/studio/draft-card";
 
@@ -29,6 +30,17 @@ async function Dashboard() {
       </div>
       <section className="glass rounded-panel p-6 sm:p-10">
         <DraftCard />
+      </section>
+      <section className="mt-16">
+        <div className="mb-6 flex items-end justify-between gap-4">
+          <h2 className="display text-3xl">Recent projects</h2>
+          <Button asChild variant="ghost">
+            <Link href="/projects">All projects</Link>
+          </Button>
+        </div>
+        <Suspense fallback={<p role="status">Loading your projects…</p>}>
+          <ProjectsSection limit={4} />
+        </Suspense>
       </section>
       <section className="mt-16">
         <h2 className="display mb-6 text-3xl">Start with a style</h2>
