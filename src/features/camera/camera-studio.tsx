@@ -11,6 +11,7 @@ import { StripCanvas } from "@/features/photobooth/strip-canvas";
 import { StripStage } from "@/features/studio/strip-stage";
 import { useStudio } from "@/features/studio/store";
 import { useStrip } from "@/features/studio/use-strip";
+import { useT } from "@/i18n/client";
 import { ShotTray } from "./shot-tray";
 import { useCamera } from "./use-camera";
 import { useSession } from "./use-session";
@@ -19,6 +20,7 @@ import { Viewfinder } from "./viewfinder";
 const timers = [3, 5, 10].map((s) => ({ value: String(s), label: `${s}s` }));
 
 export function CameraStudio() {
+  const t = useT();
   const camera = useCamera();
   const { design, photos, used, slots, takenAt } = useStrip();
   const addPhotos = useStudio((s) => s.addPhotos);
@@ -73,18 +75,18 @@ export function CameraStudio() {
 
   return (
     <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 px-3 pb-6 sm:px-4 lg:grid-cols-[minmax(0,1fr)_17rem]">
-      <section aria-label="Camera" className="glass grid grid-cols-1 content-start gap-3 self-start rounded-panel p-2.5 sm:p-3">
+      <section aria-label={t("Camera")} className="glass grid grid-cols-1 content-start gap-3 self-start rounded-panel p-2.5 sm:p-3">
         <Viewfinder camera={camera} aspect={slot.w / slot.h} count={session.count} flashKey={shotCount} />
 
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-3 px-1 sm:gap-x-5 pb-1.5">
           <div className="flex items-center gap-1.5 sm:gap-2.5">
-            <span className="text-sm font-semibold">Timer</span>
-            <Segmented label="Countdown" value={seconds} options={timers} onChange={setSeconds} disabled={session.running} />
+            <span className="text-sm font-semibold">{t("Timer")}</span>
+            <Segmented label={t("Countdown")} value={seconds} options={timers} onChange={setSeconds} disabled={session.running} />
           </div>
           <div className="flex items-center gap-1.5 sm:gap-2.5">
-            <span className="text-sm font-semibold">Shots</span>
+            <span className="text-sm font-semibold">{t("Shots")}</span>
             <Segmented
-              label="Number of shots"
+              label={t("Number of shots")}
               value={extra}
               options={[0, 2, 4].map((n) => ({ value: String(n), label: String(slots + n) }))}
               onChange={setExtra}
@@ -94,33 +96,35 @@ export function CameraStudio() {
 
           {session.running ? (
             <Button size="lg" variant="danger" onClick={cancel} className="w-full sm:w-auto sm:min-w-52">
-              Stop
+              {t("Stop")}
             </Button>
           ) : remaining > 0 ? (
             <Button size="lg" disabled={!live} onClick={() => begin(remaining)} className="w-full sm:w-auto sm:min-w-52">
-              {photos.length === 0 ? `Take ${remaining} photos` : `Take ${remaining} more`}
+              {t(photos.length === 0 ? "Take {n} photos" : "Take {n} more", { n: remaining })}
             </Button>
           ) : (
             <Button asChild size="lg" className="w-full sm:w-auto sm:min-w-52">
               <Link href="/studio/editor">
-                Finish strip <ArrowRight />
+                {t("Finish strip")} <ArrowRight />
               </Link>
             </Button>
           )}
         </div>
         <p role="status" className="sr-only">
-          {session.running ? `${session.left} photos left` : `${photos.length} photos taken`}
+          {session.running
+            ? t("{n} photos left", { n: session.left })
+            : t("{n} photos taken", { n: photos.length })}
         </p>
         {failed && (
           <p role="alert" className="px-2 pb-2 text-center text-sm text-danger">
-            That shot didn&apos;t save. Take it again.
+            {t("That shot didn't save. Take it again.")}
           </p>
         )}
       </section>
 
-      <aside aria-label="Your strip" className="grid grid-cols-1 content-start gap-4">
+      <aside aria-label={t("Your strip")} className="grid grid-cols-1 content-start gap-4">
         <StripStage layoutId={design.layoutId} className="hidden h-[calc(100dvh-24rem)] min-h-64 lg:grid">
-          <StripCanvas design={design} photos={used} takenAt={takenAt} label={`Your strip, ${used.length} of ${slots} photos`} />
+          <StripCanvas design={design} photos={used} takenAt={takenAt} label={t("Your strip, {count} of {slots} photos", { count: used.length, slots })} />
         </StripStage>
 
         <ShotTray slots={slots} busy={session.running || !live} onRetake={(id) => void begin(1, id)} />
@@ -128,27 +132,27 @@ export function CameraStudio() {
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="glass" className="flex-1">
             <Link href="/studio/upload">
-              <Images /> Upload instead
+              <Images /> {t("Upload instead")}
             </Link>
           </Button>
           {photos.length > 0 && !session.running && (
             <Dialog>
               <DialogTrigger asChild>
                 <Button variant="glass" className="flex-1">
-                  <RotateCcw /> Start over
+                  <RotateCcw /> {t("Start over")}
                 </Button>
               </DialogTrigger>
               <DialogContent
-                title="Delete these photos?"
-                description={`All ${photos.length} photos in this strip will be deleted from this device.`}
+                title={t("Delete these photos?")}
+                description={t("All {n} photos in this strip will be deleted from this device.", { n: photos.length })}
               >
                 <div className="flex justify-end gap-2">
                   <DialogClose asChild>
-                    <Button variant="ghost">Keep photos</Button>
+                    <Button variant="ghost">{t("Keep photos")}</Button>
                   </DialogClose>
                   <DialogClose asChild>
                     <Button variant="danger" onClick={clearPhotos}>
-                      Delete photos
+                      {t("Delete photos")}
                     </Button>
                   </DialogClose>
                 </div>

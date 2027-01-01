@@ -4,20 +4,22 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import type { Message } from "@/i18n/translate";
 import { createSupabase } from "@/lib/supabase/server";
 import { safeNext } from "./safe-next";
 import { emailSchema, loginSchema, passwordSchema, profileSchema, registerSchema } from "./schemas";
 
 export type FormState = {
-  error?: string;
-  success?: string;
-  fields?: Record<string, string[] | undefined>;
+  /** May name one of the values below, such as {email}. The form translates it. */
+  error?: Message;
+  success?: Message;
+  fields?: Record<string, Message[] | undefined>;
   /** Echoed back so that an error doesn't clear the form. Never includes the password. */
   values?: { email?: string; name?: string };
 };
 
 const NOT_CONFIGURED: FormState = { error: "Accounts aren't available on this site yet. You can still use the photobooth." };
-const UNAVAILABLE = "We couldn't reach the account service. Try again in a minute.";
+const UNAVAILABLE: Message = "We couldn't reach the account service. Try again in a minute.";
 
 function text(form: FormData, key: string) {
   const value = form.get(key);
@@ -32,7 +34,7 @@ function invalid(error: z.ZodError, form: FormData): FormState {
 }
 
 /** Maps to messages that are safe to show; details stay in the server log. */
-function explain(error: { code?: string; status?: number; message: string }): string {
+function explain(error: { code?: string; status?: number; message: string }): Message {
   console.error("Supabase auth error", error.code, error.status);
   switch (error.code) {
     case "invalid_credentials":
@@ -93,7 +95,10 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
     revalidatePath("/", "layout");
     redirect("/dashboard");
   }
-  return { success: `Check ${email} for a link to confirm your account. If you already have one, log in instead.` };
+  return {
+    success: "Check {email} for a link to confirm your account. If you already have one, log in instead.",
+    values: { email, name },
+  };
 }
 
 export async function requestReset(_: FormState, form: FormData): Promise<FormState> {
@@ -104,7 +109,7 @@ export async function requestReset(_: FormState, form: FormData): Promise<FormSt
   const { email } = parsed.data;
   const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: await callbackUrl("/reset-password") });
   if (error) return { error: explain(error), values: { email } };
-  return { success: `If ${email} has an account, a reset link is on its way.` };
+  return { success: "If {email} has an account, a reset link is on its way.", values: { email } };
 }
 
 export async function updatePassword(_: FormState, form: FormData): Promise<FormState> {

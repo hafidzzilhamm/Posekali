@@ -3,19 +3,23 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
+import type { Message } from "@/i18n/translate";
 import { useStudio } from "./store";
 
-const steps = [
+const steps: { name: Message; href: string; paths: string[] }[] = [
   { name: "Style", href: "/studio", paths: ["/studio"] },
   { name: "Photos", href: "/studio/camera", paths: ["/studio/camera", "/studio/upload"] },
   { name: "Finish", href: "/studio/editor", paths: ["/studio/editor"] },
 ];
 
 export function StudioSteps() {
-  const pathname = usePathname();
+  const t = useT();
+  // Prerendered pages see the language in the path; the address bar never has it.
+  const pathname = usePathname().replace(/^\/(id|en)(?=\/|$)/, "");
   const hasPhotos = useStudio((s) => s.photos.length > 0);
   return (
-    <nav aria-label="Studio steps" className="mx-auto mb-2 w-full lg:mb-4 max-w-md px-4">
+    <nav aria-label={t("Studio steps")} className="mx-auto mb-2 w-full lg:mb-4 max-w-md px-4">
       <ol className="flex items-center gap-2 text-sm font-semibold">
         {steps.map((step, i) => {
           const current = step.paths.includes(pathname);
@@ -30,13 +34,13 @@ export function StudioSteps() {
               >
                 {i + 1}
               </span>
-              {step.name}
+              {t(step.name)}
             </>
           );
           return (
             <li key={step.name} className="flex flex-1 items-center gap-2 last:flex-none">
               {locked ? (
-                <span className="flex items-center gap-2 text-ink-soft" title="Add a photo first">
+                <span className="flex items-center gap-2 text-ink-soft" title={t("Add a photo first")}>
                   {content}
                 </span>
               ) : (

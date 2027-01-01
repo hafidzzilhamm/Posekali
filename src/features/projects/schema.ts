@@ -9,6 +9,7 @@ import { looks } from "@/features/photobooth/looks";
 import { papers } from "@/features/photobooth/papers";
 import { stickers } from "@/features/photobooth/stickers";
 import { styles, type Design } from "@/features/photobooth/styles";
+import type { Message } from "@/i18n/translate";
 
 export const MAX_PROJECTS = 20;
 export const MAX_PHOTOS = 24;
@@ -25,8 +26,8 @@ export const fileIdSchema = z.string().regex(/^[a-z0-9-]{8,64}$/);
 export const nameSchema = z
   .string()
   .trim()
-  .min(1, "Give the project a name.")
-  .max(NAME_MAX, `Use ${NAME_MAX} characters or fewer.`);
+  .min(1, "Give the project a name." satisfies Message)
+  .max(NAME_MAX, "Use 60 characters or fewer." satisfies Message);
 
 const placed = {
   id: z.string().min(1).max(64),
@@ -91,8 +92,8 @@ export const photosSchema = z
       takenAt: z.number().int().min(0).max(8.64e15),
     }),
   )
-  .min(1, "Add a photo first.")
-  .max(MAX_PHOTOS, `A project holds up to ${MAX_PHOTOS} photos. Remove some spares first.`);
+  .min(1, "Add a photo first." satisfies Message)
+  .max(MAX_PHOTOS, "That's too many photos for one project. Remove some spares first." satisfies Message);
 
 export const saveSchema = z.object({
   /** Null creates a project. */

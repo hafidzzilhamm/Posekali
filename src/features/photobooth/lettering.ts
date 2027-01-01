@@ -1,8 +1,10 @@
+import type { Message } from "@/i18n/translate";
+
 export type LetteringId = "clean" | "puffy" | "groovy" | "future" | "handwritten";
 
 type Lettering = {
   id: LetteringId;
-  name: string;
+  name: Message;
   /** CSS variable set by next/font in app/fonts.ts. */
   cssVar: string;
   weight: number;

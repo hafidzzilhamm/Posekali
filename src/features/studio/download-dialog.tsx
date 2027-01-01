@@ -10,6 +10,8 @@ import { getLayout } from "@/features/photobooth/layouts";
 import { exportStrip, type ExportFormat } from "@/features/photobooth/render";
 import { StripCanvas } from "@/features/photobooth/strip-canvas";
 import { loadDesignFonts } from "@/features/photobooth/styles";
+import { useT } from "@/i18n/client";
+import { type Message, Problem } from "@/i18n/translate";
 import { StripStage } from "./strip-stage";
 import { useStrip } from "./use-strip";
 
@@ -29,12 +31,13 @@ const sheets = [
 ] as const;
 
 export function DownloadDialog({ disabled }: { disabled: boolean }) {
+  const t = useT();
   const { design, used, takenAt } = useStrip();
   const layout = getLayout(design.layoutId);
   const [format, setFormat] = useState<ExportFormat>("png");
   const [size, setSize] = useState<"1" | "2">("2");
   const [sheet, setSheet] = useState<"1" | "2">("1");
-  const [state, setState] = useState<"idle" | "working" | "done" | { error: string }>("idle");
+  const [state, setState] = useState<"idle" | "working" | "done" | { error: Message }>("idle");
   const scale = Number(size);
   // Cards already fill a 4 × 6 in sheet. Two strips fill one together.
   const narrow = layout.width === 600;
@@ -54,7 +57,7 @@ export function DownloadDialog({ disabled }: { disabled: boolean }) {
       setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
       setState("done");
     } catch (error) {
-      setState({ error: error instanceof Error ? error.message : "The download didn't finish. Try again." });
+      setState({ error: error instanceof Problem ? error.text : "The download didn't finish. Try again." });
     }
   };
 
@@ -63,54 +66,58 @@ export function DownloadDialog({ disabled }: { disabled: boolean }) {
       <DialogTrigger asChild>
         {/* On small screens the button sits beside the strip, where only the icon fits. */}
         <Button disabled={disabled} className="max-lg:size-11 max-lg:px-0">
-          <Download /> <span className="max-lg:sr-only">Download</span>
+          <Download /> <span className="max-lg:sr-only">{t("Download")}</span>
         </Button>
       </DialogTrigger>
-      <DialogContent title="Download your strip" className="max-w-2xl">
+      <DialogContent title={t("Download your strip")} className="max-w-2xl">
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-[minmax(0,1fr)_17rem]">
           {copies === 2 ? (
             <StripStage layoutId="grid" className="h-[26dvh] sm:h-[26rem]">
               <div className="grid grid-cols-2">
-                <StripCanvas design={design} photos={used} takenAt={takenAt} label="Two of your strips on one sheet" />
+                <StripCanvas design={design} photos={used} takenAt={takenAt} label={t("Two of your strips on one sheet")} />
                 <StripCanvas design={design} photos={used} takenAt={takenAt} />
               </div>
             </StripStage>
           ) : (
             <StripStage layoutId={design.layoutId} className="h-[26dvh] sm:h-[26rem]">
-              <StripCanvas design={design} photos={used} takenAt={takenAt} label="Your finished strip" />
+              <StripCanvas design={design} photos={used} takenAt={takenAt} label={t("Your finished strip")} />
             </StripStage>
           )}
           <div className="grid content-center gap-4 sm:gap-5">
             {narrow && (
               <div className="grid gap-2">
-                <span className="text-sm font-semibold">Layout</span>
-                <Segmented label="Layout" value={sheet} options={sheets} onChange={setSheet} />
+                <span className="text-sm font-semibold">{t("Layout")}</span>
+                <Segmented label={t("Layout")} value={sheet} options={sheets.map((o) => ({ ...o, label: t(o.label) }))} onChange={setSheet} />
                 {copies === 2 && (
-                  <p className="text-sm text-ink-soft">Two strips on a 4 × 6 in (4R) photo print. Cut it down the middle.</p>
+                  <p className="text-sm text-ink-soft">{t("Two strips on a 4 × 6 in (4R) photo print. Cut it down the middle.")}</p>
                 )}
               </div>
             )}
             <div className="grid gap-2">
-              <span className="text-sm font-semibold">Format</span>
-              <Segmented label="Format" value={format} options={formats} onChange={setFormat} />
+              <span className="text-sm font-semibold">{t("Format")}</span>
+              <Segmented label={t("Format")} value={format} options={formats} onChange={setFormat} />
               <p className="text-sm text-ink-soft">
-                {format === "png" ? "Best quality, larger file." : "Smaller file, easier to send."}
+                {t(format === "png" ? "Best quality, larger file." : "Smaller file, easier to send.")}
               </p>
             </div>
             <div className="grid gap-2">
-              <span className="text-sm font-semibold">Size</span>
-              <Segmented label="Size" value={size} options={sizes} onChange={setSize} />
+              <span className="text-sm font-semibold">{t("Size")}</span>
+              <Segmented label={t("Size")} value={size} options={sizes.map((o) => ({ ...o, label: t(o.label) }))} onChange={setSize} />
               <p className="text-sm text-ink-soft">
-                {layout.width * copies * scale} × {layout.height * scale} pixels, {300 * scale} dpi at{" "}
-                {copies === 2 ? "4 × 6 in" : layout.size}
+                {t("{w} × {h} pixels, {dpi} dpi at {size}", {
+                  w: layout.width * copies * scale,
+                  h: layout.height * scale,
+                  dpi: 300 * scale,
+                  size: t(copies === 2 ? "4 × 6 in" : layout.size),
+                })}
               </p>
             </div>
             <Button size="lg" onClick={download} disabled={state === "working"}>
-              {state === "working" ? "Preparing…" : "Download"}
+              {t(state === "working" ? "Preparing…" : "Download")}
             </Button>
             <p role="status" className="min-h-5 text-sm">
-              {state === "done" && "Downloaded. Check your downloads folder."}
-              {typeof state === "object" && <span className="text-danger">{state.error}</span>}
+              {state === "done" && t("Downloaded. Check your downloads folder.")}
+              {typeof state === "object" && <span className="text-danger">{t(state.error)}</span>}
             </p>
           </div>
         </div>

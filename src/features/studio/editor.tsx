@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Camera, ImagePlus, Images, LayoutGrid, Palette, SlidersHorizontal, Sparkles, Sticker, Type } from "lucide-react";
+import { Camera, ImagePlus, Images, LayoutGrid, type LucideIcon, Palette, SlidersHorizontal, Sparkles, Sticker, Type } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getLayout, slotRects } from "@/features/photobooth/layouts";
 import { StripCanvas } from "@/features/photobooth/strip-canvas";
+import { useT } from "@/i18n/client";
+import type { Message } from "@/i18n/translate";
 import { CropDialog } from "./crop-dialog";
 import { DownloadDialog } from "./download-dialog";
 import { HistoryButtons, useHistoryKeys } from "./history-buttons";
@@ -17,7 +19,9 @@ import { StripStage } from "./strip-stage";
 import { useStudio } from "./store";
 import { useStrip } from "./use-strip";
 
-const tools = [
+type ToolId = "style" | "layout" | "photos" | "filter" | "mix" | "stickers" | "text";
+
+const tools: { id: ToolId; name: Message; icon: LucideIcon; Panel: React.ComponentType }[] = [
   { id: "style", name: "Style", icon: Sparkles, Panel: StylePanel },
   { id: "layout", name: "Layout", icon: LayoutGrid, Panel: LayoutPanel },
   { id: "photos", name: "Photos", icon: Images, Panel: PhotosPanel },
@@ -25,9 +29,7 @@ const tools = [
   { id: "mix", name: "Paper", icon: Palette, Panel: MixPanel },
   { id: "stickers", name: "Stickers", icon: Sticker, Panel: StickersPanel },
   { id: "text", name: "Text", icon: Type, Panel: TextPanel },
-] as const;
-
-type ToolId = (typeof tools)[number]["id"];
+];
 
 /** Undo only records while the editor is on screen. */
 function useEditorHistory() {
@@ -45,6 +47,7 @@ function useEditorHistory() {
 
 /** `save` is the account control. It comes from the server, which knows who is signed in. */
 export function Editor({ save }: { save: React.ReactNode }) {
+  const t = useT();
   useEditorHistory();
   const { design, photos, used, slots, missing, takenAt } = useStrip();
   const repeatPhotos = useStudio((s) => s.repeatPhotos);
@@ -79,10 +82,10 @@ export function Editor({ save }: { save: React.ReactNode }) {
         folded ? "max-lg:grid-rows-[minmax(0,1fr)]" : "max-lg:grid-rows-[minmax(0,1fr)_34dvh]",
       )}
     >
-      <h1 className="sr-only">Finish your strip</h1>
+      <h1 className="sr-only">{t("Finish your strip")}</h1>
 
       <nav
-        aria-label="Editing tools"
+        aria-label={t("Editing tools")}
         className="glass-solid fixed inset-x-0 bottom-0 z-30 flex border-x-0 border-b-0 px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] lg:static lg:flex-col lg:gap-1 lg:self-start lg:rounded-panel lg:border lg:p-2"
       >
         {tools.map(({ id, name, icon: Icon }) => (
@@ -100,14 +103,14 @@ export function Editor({ save }: { save: React.ReactNode }) {
             )}
           >
             <Icon className="size-5" strokeWidth={1.9} />
-            {name}
+            {t(name)}
           </button>
         ))}
       </nav>
 
-      <section aria-label="Your strip" className="relative flex min-h-0 flex-col gap-2 lg:gap-3">
+      <section aria-label={t("Your strip")} className="relative flex min-h-0 flex-col gap-2 lg:gap-3">
         <StripStage layoutId={design.layoutId} className="min-h-0 flex-1 max-lg:px-12">
-          <StripCanvas design={design} photos={used} takenAt={takenAt} label="Your strip" />
+          <StripCanvas design={design} photos={used} takenAt={takenAt} label={t("Your strip")} />
           {rects.map((r, i) => {
             const box = {
               left: `${(r.x / layout.width) * 100}%`,
@@ -120,7 +123,7 @@ export function Editor({ save }: { save: React.ReactNode }) {
               <button
                 key={i}
                 type="button"
-                aria-label={`Crop photo ${i + 1}`}
+                aria-label={t("Crop photo {n}", { n: i + 1 })}
                 onClick={() => (selected ? select(null) : setCropId(photo.id))}
                 className="absolute rounded-sm ring-iris transition-shadow hover:ring-3"
                 style={box}
@@ -129,7 +132,7 @@ export function Editor({ save }: { save: React.ReactNode }) {
               <Link
                 key={i}
                 href="/studio/upload"
-                aria-label={`Add photo ${i + 1}`}
+                aria-label={t("Add photo {n}", { n: i + 1 })}
                 className="absolute grid place-items-center rounded-sm border-2 border-dashed border-iris/70 text-iris hover:bg-iris-soft"
                 style={box}
               >
@@ -156,20 +159,21 @@ export function Editor({ save }: { save: React.ReactNode }) {
           {missing > 0 ? (
             <>
               <p role="status" className="mr-auto pl-2 text-sm">
-                {missing === 1 ? "1 spot is" : `${missing} spots are`} still empty.
+                {t(missing === 1 ? "1 spot is still empty." : "{n} spots are still empty.", { n: missing })}
               </p>
               <Button variant="glass" onClick={repeatPhotos}>
-                Repeat photos
+                {t("Repeat photos")}
               </Button>
               <Button asChild variant="glass" size="icon">
-                <Link href="/studio/camera" aria-label="Take more photos">
+                <Link href="/studio/camera" aria-label={t("Take more photos")}>
                   <Camera />
                 </Link>
               </Button>
             </>
           ) : (
             <p className="mr-auto pl-2 text-sm text-ink-soft">
-              {photos.length > slots ? `${photos.length - slots} spare in Photos. ` : ""}Select a photo to crop it.
+              {photos.length > slots && `${t("{n} spare in Photos.", { n: photos.length - slots })} `}
+              {t("Select a photo to crop it.")}
             </p>
           )}
           <HistoryButtons className="flex gap-1.5 max-lg:hidden" />
@@ -182,7 +186,7 @@ export function Editor({ save }: { save: React.ReactNode }) {
 
       <section
         key={tool.id}
-        aria-label={tool.name}
+        aria-label={t(tool.name)}
         className={cn(
           "glass min-h-0 overflow-y-auto overscroll-contain rounded-panel p-4 sm:p-5",
           folded && "max-lg:hidden",
@@ -196,20 +200,21 @@ export function Editor({ save }: { save: React.ReactNode }) {
 }
 
 function NoPhotos() {
+  const t = useT();
   return (
     <div className="glass mx-4 grid max-w-xl justify-items-center gap-4 rounded-panel px-6 py-14 text-center sm:mx-auto">
       <ImagePlus className="size-10 text-iris" strokeWidth={1.6} />
-      <h1 className="display text-3xl">Your strip needs photos</h1>
-      <p className="text-ink-soft">Take some now or add ones you already have. Then finish and download the strip here.</p>
+      <h1 className="display text-3xl">{t("Your strip needs photos")}</h1>
+      <p className="text-ink-soft">{t("Take some now or add ones you already have. Then finish and download the strip here.")}</p>
       <div className="flex flex-wrap justify-center gap-2.5">
         <Button asChild>
           <Link href="/studio/camera">
-            <Camera /> Open camera
+            <Camera /> {t("Open camera")}
           </Link>
         </Button>
         <Button asChild variant="glass">
           <Link href="/studio/upload">
-            <Images /> Upload photos
+            <Images /> {t("Upload photos")}
           </Link>
         </Button>
       </div>

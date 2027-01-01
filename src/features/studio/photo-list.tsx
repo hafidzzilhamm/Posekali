@@ -4,12 +4,14 @@ import { useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Crop, ImageUp, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ACCEPTED_TYPES, readFiles } from "@/features/upload/files";
+import { useT } from "@/i18n/client";
 import { CropDialog } from "./crop-dialog";
 import { useStudio } from "./store";
 import { useStrip } from "./use-strip";
 
 /** Every photo with reorder, crop, replace and delete. Used on the upload and finish steps. */
 export function PhotoList({ className, onProblem }: { className?: string; onProblem: (problems: string[]) => void }) {
+  const t = useT();
   const { photos, slots } = useStrip();
   const { movePhoto, removePhoto, replacePhoto } = useStudio.getState();
   const [cropId, setCropId] = useState<string | null>(null);
@@ -20,7 +22,7 @@ export function PhotoList({ className, onProblem }: { className?: string; onProb
 
   const replace = async (file: File | undefined) => {
     if (!file || !replaceId.current) return;
-    const { images, problems } = await readFiles([file], 1);
+    const { images, problems } = await readFiles([file], 1, t);
     onProblem(problems);
     if (images[0]) replacePhoto(replaceId.current, images[0]);
   };
@@ -62,30 +64,30 @@ export function PhotoList({ className, onProblem }: { className?: string; onProb
               {/* eslint-disable-next-line @next/next/no-img-element -- local blob URL */}
               <img
                 src={photo.url}
-                alt={`Photo ${i + 1}`}
+                alt={t("Photo {n}", { n: i + 1 })}
                 draggable={false}
                 className={cn("aspect-[4/3] w-full rounded-xl object-cover", i >= slots && "opacity-55")}
               />
               <span className="glass-solid absolute top-1.5 left-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold">
-                {i < slots ? i + 1 : "Spare"}
+                {i < slots ? i + 1 : t("Spare")}
               </span>
             </div>
             <div className="mt-1 flex justify-between">
-              <Tool label={`Move photo ${i + 1} earlier`} disabled={i === 0} onClick={() => movePhoto(i, i - 1)}>
+              <Tool label={t("Move photo {n} earlier", { n: i + 1 })} disabled={i === 0} onClick={() => movePhoto(i, i - 1)}>
                 <ArrowLeft />
               </Tool>
               <Tool
-                label={`Move photo ${i + 1} later`}
+                label={t("Move photo {n} later", { n: i + 1 })}
                 disabled={i === photos.length - 1}
                 onClick={() => movePhoto(i, i + 1)}
               >
                 <ArrowRight />
               </Tool>
-              <Tool label={`Crop photo ${i + 1}`} onClick={() => setCropId(photo.id)}>
+              <Tool label={t("Crop photo {n}", { n: i + 1 })} onClick={() => setCropId(photo.id)}>
                 <Crop />
               </Tool>
               <Tool
-                label={`Replace photo ${i + 1}`}
+                label={t("Replace photo {n}", { n: i + 1 })}
                 onClick={() => {
                   replaceId.current = photo.id;
                   replaceInput.current?.click();
@@ -93,7 +95,7 @@ export function PhotoList({ className, onProblem }: { className?: string; onProb
               >
                 <ImageUp />
               </Tool>
-              <Tool label={`Delete photo ${i + 1}`} onClick={() => removePhoto(photo.id)}>
+              <Tool label={t("Delete photo {n}", { n: i + 1 })} onClick={() => removePhoto(photo.id)}>
                 <Trash2 />
               </Tool>
             </div>
@@ -105,7 +107,7 @@ export function PhotoList({ className, onProblem }: { className?: string; onProb
         type="file"
         accept={ACCEPTED_TYPES.join(",")}
         hidden
-        aria-label="Replacement photo"
+        aria-label={t("Replacement photo")}
         onChange={(e) => {
           void replace(e.target.files?.[0]);
           e.target.value = "";

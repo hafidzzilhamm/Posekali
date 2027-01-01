@@ -1,14 +1,14 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { logOut, updateProfile } from "@/features/auth/actions";
 import { AuthForm } from "@/features/auth/auth-form";
 import { getUser } from "@/features/auth/session";
-import { DeletePhotosSetting, ThemeSetting } from "@/features/studio/device-settings";
+import { DeletePhotosSetting, LanguageSetting, ThemeSetting } from "@/features/studio/device-settings";
+import { getT, pageMeta } from "@/i18n/server";
 
-export const metadata: Metadata = { title: "Settings" };
+export const generateMetadata = pageMeta("Settings");
 
 function Row({ title, hint, children }: { title: string; hint: string; children: React.ReactNode }) {
   return (
@@ -23,29 +23,30 @@ function Row({ title, hint, children }: { title: string; hint: string; children:
 }
 
 async function Account() {
+  const t = await getT();
   const user = await getUser();
   if (!user) {
     return (
-      <Row title="Account" hint="You're using the photobooth as a guest.">
+      <Row title={t("Account")} hint={t("You're using the photobooth as a guest.")}>
         <Button asChild variant="glass">
-          <Link href="/login?next=/settings">Log in</Link>
+          <Link href="/login?next=/settings">{t("Log in")}</Link>
         </Button>
       </Row>
     );
   }
   return (
     <>
-      <Row title="Profile" hint={`Signed in as ${user.email}.`}>
+      <Row title={t("Profile")} hint={t("Signed in as {email}.", { email: user.email })}>
         <AuthForm action={updateProfile} fields={["name"]} submit="Save name" defaults={{ name: user.name }} />
       </Row>
-      <Row title="Access" hint="Change your password or log out on this device.">
+      <Row title={t("Access")} hint={t("Change your password or log out on this device.")}>
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="glass">
-            <Link href="/reset-password">Change password</Link>
+            <Link href="/reset-password">{t("Change password")}</Link>
           </Button>
           <form action={logOut}>
             <Button type="submit" variant="glass">
-              Log out
+              {t("Log out")}
             </Button>
           </form>
         </div>
@@ -54,17 +55,21 @@ async function Account() {
   );
 }
 
-export default function SettingsPage() {
+export default async function SettingsPage() {
+  const t = await getT();
   return (
     <>
       <SiteHeader />
       <main className="mx-auto max-w-3xl px-5 pt-28 pb-16">
-        <h1 className="display mb-8 text-4xl sm:text-5xl">Settings</h1>
+        <h1 className="display mb-8 text-4xl sm:text-5xl">{t("Settings")}</h1>
         <div className="glass rounded-panel px-6 sm:px-9">
-          <Row title="Theme" hint="How the site looks. Your strips aren't affected.">
+          <Row title={t("Language")} hint={t("The language of the site. Text on your strips stays as you wrote it.")}>
+            <LanguageSetting />
+          </Row>
+          <Row title={t("Theme")} hint={t("How the site looks. Your strips aren't affected.")}>
             <ThemeSetting />
           </Row>
-          <Row title="Photos on this device" hint="Your strip in progress is kept in this browser. Projects you saved to your account aren't affected.">
+          <Row title={t("Photos on this device")} hint={t("Your strip in progress is kept in this browser. Projects you saved to your account aren't affected.")}>
             <DeletePhotosSetting />
           </Row>
           <Suspense fallback={<div className="h-32 border-t" />}>

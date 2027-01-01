@@ -1,3 +1,5 @@
+import type { Message } from "@/i18n/translate";
+
 /**
  * Layouts are described on a grid and measured in print pixels at 300 dpi:
  * a strip is 2×6 in (600×1800) and a card is 4×6 in (1200×1800).
@@ -9,8 +11,8 @@ type Cell = readonly [number, number, number, number];
 
 export type Layout = {
   id: LayoutId;
-  name: string;
-  size: string;
+  name: Message;
+  size: Message;
   width: number;
   height: number;
   cols: number;
@@ -23,8 +25,8 @@ export type Rect = { x: number; y: number; w: number; h: number };
 const uniform = (cols: number, rows: number): Cell[] =>
   Array.from({ length: cols * rows }, (_, i) => [i % cols, Math.floor(i / cols), 1, 1] as const);
 
-const strip = { size: "2 × 6 in", width: 600, height: 1800 };
-const card = { size: "4 × 6 in", width: 1200, height: 1800 };
+const strip: Pick<Layout, "size" | "width" | "height"> = { size: "2 × 6 in", width: 600, height: 1800 };
+const card: Pick<Layout, "size" | "width" | "height"> = { size: "4 × 6 in", width: 1200, height: 1800 };
 
 export const layouts: readonly Layout[] = [
   { id: "strip", name: "Classic strip", ...strip, cols: 1, rows: 4, cells: uniform(1, 4) },

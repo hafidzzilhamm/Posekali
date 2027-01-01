@@ -4,6 +4,7 @@ import Link from "next/link";
 import { studioHref } from "@/features/photobooth/design-query";
 import { StripCanvas } from "@/features/photobooth/strip-canvas";
 import { designFor, styles, type StyleId } from "@/features/photobooth/styles";
+import { useT } from "@/i18n/client";
 
 const hang: Record<StyleId, { tilt: number; width: string }> = {
   korean: { tilt: -1.6, width: "w-44" },
@@ -18,6 +19,7 @@ const designs = styles.map((style) => ({ style, design: designFor(style.id) }));
 
 /** The six styles pegged to a line to dry, as prints are in a darkroom. */
 export function StyleLine() {
+  const t = useT();
   return (
     <div className="no-scrollbar snap-x snap-mandatory overflow-x-auto overflow-y-hidden pb-4">
       <ul className="relative mx-auto flex w-max items-start gap-9 px-6 pt-3 before:absolute before:inset-x-0 before:top-5 before:h-0.5 before:bg-ink/35 xl:gap-12">
@@ -34,8 +36,8 @@ export function StyleLine() {
                 <Peg />
                 <StripCanvas design={design} />
               </span>
-              <span className="text-lg font-bold group-hover:underline group-hover:underline-offset-4">{style.name}</span>
-              <span className="mt-1 text-center text-sm leading-snug text-ink-soft">{style.description}</span>
+              <span className="text-lg font-bold group-hover:underline group-hover:underline-offset-4">{t(style.name)}</span>
+              <span className="mt-1 text-center text-sm leading-snug text-ink-soft">{t(style.description)}</span>
             </Link>
           </li>
         ))}

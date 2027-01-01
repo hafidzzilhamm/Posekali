@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
 import { SaveSlot } from "@/features/projects/save-slot";
 import { Editor } from "@/features/studio/editor";
 import { StudioBoundary } from "@/features/studio/studio-boundary";
+import { pageMeta } from "@/i18n/server";
 
-export const metadata: Metadata = { title: "Finish your strip" };
+export const generateMetadata = pageMeta("Finish your strip");
 
 export default function Page() {
   return (

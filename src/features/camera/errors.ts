@@ -1,3 +1,5 @@
+import type { Message } from "@/i18n/translate";
+
 export type CameraProblem = "unsupported" | "denied" | "missing" | "busy" | "ended" | "unknown";
 
 export function cameraProblem(error: unknown): CameraProblem {
@@ -16,7 +18,7 @@ export function cameraProblem(error: unknown): CameraProblem {
   }
 }
 
-export const cameraHelp: Record<CameraProblem, { title: string; body: string }> = {
+export const cameraHelp: Record<CameraProblem, { title: Message; body: Message }> = {
   denied: {
     title: "Camera access is blocked",
     body: "Select the camera or lock icon next to this page's address, allow the camera, then try again. On iPhone, check Settings, then Safari, then Camera.",

@@ -7,12 +7,15 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { useStudio } from "@/features/studio/store";
+import { useT } from "@/i18n/client";
+import { type Message, Problem } from "@/i18n/translate";
 import { NAME_MAX } from "./schema";
 import { saveStrip } from "./transfer";
 
-type State = { kind: "idle" | "saved" } | { kind: "working"; note: string } | { kind: "error"; message: string };
+type State = { kind: "idle" | "saved" } | { kind: "working"; done: number; total: number } | { kind: "error"; message: Message };
 
 export function SaveDialog({ signedIn }: { signedIn: boolean }) {
+  const t = useT();
   const project = useStudio((s) => s.project);
   const caption = useStudio((s) => s.design.caption);
   const [name, setName] = useState("");
@@ -23,17 +26,14 @@ export function SaveDialog({ signedIn }: { signedIn: boolean }) {
   const save = async (asCopy: boolean) => {
     const title = name.trim();
     if (!title) return setState({ kind: "error", message: "Give the project a name." });
-    setState({ kind: "working", note: "Saving…" });
+    setState({ kind: "working", done: 0, total: 0 });
     try {
-      await saveStrip(title, asCopy, (done, total) =>
-        setState({ kind: "working", note: total ? `Uploading ${Math.min(done + 1, total)} of ${total}…` : "Saving…" }),
-      );
+      await saveStrip(title, asCopy, (done, total) => setState({ kind: "working", done, total }));
       setState({ kind: "saved" });
     } catch (error) {
-      const known = error instanceof Error && !(error instanceof TypeError);
       setState({
         kind: "error",
-        message: known ? error.message : "We couldn't connect. Check your internet, then save again.",
+        message: error instanceof Problem ? error.text : "We couldn't connect. Check your internet, then save again.",
       });
     }
   };
@@ -48,13 +48,13 @@ export function SaveDialog({ signedIn }: { signedIn: boolean }) {
     >
       <DialogTrigger asChild>
         <Button variant="glass" className="max-lg:size-11 max-lg:px-0">
-          {saved ? <BookmarkCheck /> : <Bookmark />} <span className="max-lg:sr-only">{saved ? "Saved" : "Save"}</span>
+          {saved ? <BookmarkCheck /> : <Bookmark />} <span className="max-lg:sr-only">{t(saved ? "Saved" : "Save")}</span>
         </Button>
       </DialogTrigger>
       {signedIn ? (
         <DialogContent
-          title={project ? "Save your changes" : "Save as a project"}
-          description="This uploads the strip and its photos to your account. Only you can open them."
+          title={t(project ? "Save your changes" : "Save as a project")}
+          description={t("This uploads the strip and its photos to your account. Only you can open them.")}
         >
           <form
             className="grid gap-4"
@@ -64,33 +64,36 @@ export function SaveDialog({ signedIn }: { signedIn: boolean }) {
             }}
           >
             <Field
-              label="Project name"
+              label={t("Project name")}
               value={name}
               maxLength={NAME_MAX}
-              placeholder="Graduation, Bali trip, movie night"
+              placeholder={t("Graduation, Bali trip, movie night")}
               disabled={working}
               onChange={(e) => setName(e.target.value)}
             />
             <div className="flex flex-wrap justify-end gap-2">
               {project && (
                 <Button variant="ghost" disabled={working} onClick={() => save(true)}>
-                  Save a copy
+                  {t("Save a copy")}
                 </Button>
               )}
               <Button type="submit" disabled={working}>
-                {working ? "Saving…" : project ? "Save changes" : "Save project"}
+                {t(working ? "Saving…" : project ? "Save changes" : "Save project")}
               </Button>
             </div>
             <p role="status" className="min-h-5 text-sm">
-              {state.kind === "working" && state.note}
-              {state.kind === "error" && <span className="text-danger">{state.message}</span>}
+              {state.kind === "working" &&
+                (state.total
+                  ? t("Uploading {n} of {total}…", { n: Math.min(state.done + 1, state.total), total: state.total })
+                  : t("Saving…"))}
+              {state.kind === "error" && <span className="text-danger">{t(state.message)}</span>}
               {state.kind === "saved" && (
                 <>
-                  Saved.{" "}
+                  {t("Saved.")}{" "}
                   {/* Visited pages stay mounted, so links have to close the dialog they're in. */}
                   <DialogClose asChild>
                     <Link href="/projects" className="font-semibold text-iris underline">
-                      See your projects
+                      {t("See your projects")}
                     </Link>
                   </DialogClose>
                 </>
@@ -100,18 +103,18 @@ export function SaveDialog({ signedIn }: { signedIn: boolean }) {
         </DialogContent>
       ) : (
         <DialogContent
-          title="Log in to save projects"
-          description="A free account keeps your strips so you can edit them later on any device. This strip stays on this device while you log in."
+          title={t("Log in to save projects")}
+          description={t("A free account keeps your strips so you can edit them later on any device. This strip stays on this device while you log in.")}
         >
           <div className="flex flex-wrap justify-end gap-2">
             <DialogClose asChild>
               <Button asChild variant="glass">
-                <Link href="/register">Create account</Link>
+                <Link href="/register">{t("Create account")}</Link>
               </Button>
             </DialogClose>
             <DialogClose asChild>
               <Button asChild>
-                <Link href="/login?next=/studio/editor">Log in</Link>
+                <Link href="/login?next=/studio/editor">{t("Log in")}</Link>
               </Button>
             </DialogClose>
           </div>

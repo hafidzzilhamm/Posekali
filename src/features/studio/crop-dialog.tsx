@@ -8,16 +8,18 @@ import { Slider } from "@/components/ui/slider";
 import { clamp } from "@/lib/utils";
 import { defaultCrop, drawCropped, MAX_ZOOM, panCrop, type Crop } from "@/features/photobooth/crop";
 import { getLayout, slotRects } from "@/features/photobooth/layouts";
+import { useT } from "@/i18n/client";
 import { useStudio, type Photo } from "./store";
 
 /** Edits one photo's crop. Mount it with a photo id to open it. */
 export function CropDialog({ photoId, onClose }: { photoId: string | null; onClose: () => void }) {
+  const t = useT();
   const index = useStudio((s) => s.photos.findIndex((p) => p.id === photoId));
   const photo = useStudio((s) => s.photos[index]);
   return (
     <Dialog open={Boolean(photo)} onOpenChange={(open) => !open && onClose()}>
       {photo && (
-        <DialogContent title={`Crop photo ${index + 1}`} description="Drag the photo to move it inside its frame.">
+        <DialogContent title={t("Crop photo {n}", { n: index + 1 })} description={t("Drag the photo to move it inside its frame.")}>
           <CropEditor key={photo.id} photo={photo} index={index} onDone={onClose} />
         </DialogContent>
       )}
@@ -26,6 +28,7 @@ export function CropDialog({ photoId, onClose }: { photoId: string | null; onClo
 }
 
 function CropEditor({ photo, index, onDone }: { photo: Photo; index: number; onDone: () => void }) {
+  const t = useT();
   const design = useStudio((s) => s.design);
   const saveCrop = useStudio((s) => s.setCrop);
   const [crop, setCrop] = useState<Crop>(photo.crop);
@@ -59,7 +62,7 @@ function CropEditor({ photo, index, onDone }: { photo: Photo; index: number; onD
           height={slot.h}
           tabIndex={0}
           role="application"
-          aria-label="Photo position. Use the arrow keys to move the photo."
+          aria-label={t("Photo position. Use the arrow keys to move the photo.")}
           className="max-h-[44dvh] max-w-full cursor-grab touch-none rounded-md active:cursor-grabbing"
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
@@ -84,7 +87,7 @@ function CropEditor({ photo, index, onDone }: { photo: Photo; index: number; onD
       </div>
 
       <Slider
-        label="Zoom"
+        label={t("Zoom")}
         value={crop.zoom}
         min={1}
         max={MAX_ZOOM}
@@ -94,23 +97,23 @@ function CropEditor({ photo, index, onDone }: { photo: Photo; index: number; onD
       />
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="glass" size="icon" aria-label="Rotate left" onClick={() => rotate(270)}>
+        <Button variant="glass" size="icon" aria-label={t("Rotate left")} onClick={() => rotate(270)}>
           <RotateCcw />
         </Button>
-        <Button variant="glass" size="icon" aria-label="Rotate right" onClick={() => rotate(90)}>
+        <Button variant="glass" size="icon" aria-label={t("Rotate right")} onClick={() => rotate(90)}>
           <RotateCw />
         </Button>
         <Button
           variant="glass"
           size="icon"
-          aria-label="Flip"
+          aria-label={t("Flip")}
           aria-pressed={crop.flip}
           onClick={() => setCrop((c) => ({ ...c, flip: !c.flip }))}
         >
           <CaretsToAxisDashedVertical />
         </Button>
         <Button variant="ghost" onClick={() => setCrop(defaultCrop)}>
-          Reset
+          {t("Reset")}
         </Button>
         <Button
           className="ml-auto"
@@ -119,7 +122,7 @@ function CropEditor({ photo, index, onDone }: { photo: Photo; index: number; onD
             onDone();
           }}
         >
-          Save crop
+          {t("Save crop")}
         </Button>
       </div>
     </div>

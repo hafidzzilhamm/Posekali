@@ -1,9 +1,10 @@
+import type { Message } from "@/i18n/translate";
 import { drawHead } from "./sample-photos";
 import { bow, crown, flower, glint, glow, heart, metal, planet, star, TAU, type Ctx } from "./shapes";
 
 type Sticker = {
   id: string;
-  name: string;
+  name: Message;
   group: "Props" | "Cute" | "Shine" | "Fun";
   /** Adds a white edge, like a sticker cut from a sheet. */
   cut: boolean;

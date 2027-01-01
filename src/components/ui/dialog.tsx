@@ -4,6 +4,7 @@ import * as React from "react";
 import { X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
 import { Button } from "./button";
 
 export const Dialog = DialogPrimitive.Root;
@@ -21,6 +22,7 @@ export function DialogContent({
   className?: string;
   children: React.ReactNode;
 }) {
+  const t = useT();
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="fixed inset-0 z-50 animate-overlay-in bg-[rgb(20_22_50/0.45)] backdrop-blur-[3px]" />
@@ -40,7 +42,7 @@ export function DialogContent({
               )}
             </div>
             <DialogPrimitive.Close asChild>
-              <Button variant="ghost" size="icon" aria-label="Close" className="-mt-1.5 -mr-1.5">
+              <Button variant="ghost" size="icon" aria-label={t("Close")} className="-mt-1.5 -mr-1.5">
                 <X />
               </Button>
             </DialogPrimitive.Close>

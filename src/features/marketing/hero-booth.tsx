@@ -8,8 +8,10 @@ import { cn } from "@/lib/utils";
 import { studioHref } from "@/features/photobooth/design-query";
 import { StripCanvas } from "@/features/photobooth/strip-canvas";
 import { designFor, getStyle, type StyleId } from "@/features/photobooth/styles";
+import { useT } from "@/i18n/client";
+import type { Message } from "@/i18n/translate";
 
-const choices: { id: StyleId; name: string; frame?: string }[] = [
+const choices: { id: StyleId; name: Message; frame?: string }[] = [
   { id: "korean", name: "Korean" },
   { id: "retro", name: "Retro" },
   { id: "y2k", name: "Y2K" },
@@ -19,10 +21,11 @@ const choices: { id: StyleId; name: string; frame?: string }[] = [
 
 /** A glass booth that prints a strip. Choosing a style prints a new one. */
 export function HeroBooth() {
+  const t = useT();
   const [choice, setChoice] = useState(choices[0]);
   const design = useMemo(
-    () => ({ ...designFor(choice.id, choice.frame), layoutId: "strip" as const, caption: "best day ever" }),
-    [choice],
+    () => ({ ...designFor(choice.id, choice.frame), layoutId: "strip" as const, caption: t("best day ever") }),
+    [choice, t],
   );
 
   return (
@@ -30,7 +33,7 @@ export function HeroBooth() {
       <div className="col-start-1 row-start-1 flex min-w-0 flex-col">
         <Lens />
         <fieldset className="mt-auto grid gap-1 pt-6">
-          <legend className="float-left mb-1.5 text-sm font-semibold text-ink-soft">Print a strip in</legend>
+          <legend className="float-left mb-1.5 text-sm font-semibold text-ink-soft">{t("Print a strip in")}</legend>
           {choices.map((c) => (
             <button
               key={c.id}
@@ -42,12 +45,12 @@ export function HeroBooth() {
                 c.id === choice.id && "bg-ink text-canvas hover:bg-ink",
               )}
             >
-              {c.name}
+              {t(c.name)}
             </button>
           ))}
         </fieldset>
         <Button asChild variant="glass" className="mt-3">
-          <Link href={studioHref({ styleId: choice.id, frameId: design.frameId })}>Use this style</Link>
+          <Link href={studioHref({ styleId: choice.id, frameId: design.frameId })}>{t("Use this style")}</Link>
         </Button>
       </div>
 
@@ -63,7 +66,7 @@ export function HeroBooth() {
                 animate={{ y: "0%", transition: { duration: 1.5, ease: [0.3, 0.05, 0.25, 1], delay: 0.15 } }}
                 exit={{ y: "112%", transition: { duration: 0.35, ease: "easeIn" } }}
               >
-                <StripCanvas design={design} label={`Example strip in the ${getStyle(choice.id).name} style`} />
+                <StripCanvas design={design} label={t("Example strip: {style}", { style: t(getStyle(choice.id).name) })} />
               </motion.div>
             </AnimatePresence>
           </div>

@@ -29,7 +29,7 @@ export function OptionTile({
       )}
     >
       {children}
-      <span className="w-full truncate">{name}</span>
+      <span className="line-clamp-2 w-full">{name}</span>
       {detail && <span className="-mt-1 text-xs font-normal text-ink-soft">{detail}</span>}
     </button>
   );

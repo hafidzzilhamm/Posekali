@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import type { ZodError } from "zod";
 import { getUser } from "@/features/auth/session";
+import type { Message } from "@/i18n/translate";
 import { createSupabase } from "@/lib/supabase/server";
 import {
   designSchema,
@@ -15,9 +17,11 @@ import {
 } from "./schema";
 import { listFiles, removeFiles } from "./storage";
 
-type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
+type Result<T = object> = ({ ok: true } & T) | { ok: false; error: Message };
 
-const fail = (error: string) => ({ ok: false, error }) as const;
+const fail = (error: Message) => ({ ok: false, error }) as const;
+/** The schemas only use messages that have a translation. */
+const firstProblem = (error: ZodError) => error.issues[0].message as Message;
 const SIGNED_OUT = fail("You're logged out. Log in, then try again.");
 const FAILED = fail("We couldn't reach your projects. Try again in a minute.");
 const GONE = fail("That project no longer exists.");
@@ -37,8 +41,8 @@ async function asUser<T>(
 }
 
 function refreshLists() {
-  revalidatePath("/projects");
-  revalidatePath("/dashboard");
+  revalidatePath("/[lang]/projects", "page");
+  revalidatePath("/[lang]/dashboard", "page");
 }
 
 /**
@@ -48,7 +52,7 @@ function refreshLists() {
  */
 export async function startSave(input: SaveInput): Promise<Result<{ id: string; missing: string[] }>> {
   const parsed = saveSchema.safeParse(input);
-  if (!parsed.success) return fail(parsed.error.issues[0].message);
+  if (!parsed.success) return fail(firstProblem(parsed.error));
   const { id, name, design, photos, preview } = parsed.data;
   return asUser(async (supabase, userId) => {
     if (id) {
@@ -64,7 +68,7 @@ export async function startSave(input: SaveInput): Promise<Result<{ id: string; 
     if (countError) throw countError;
     // shortcut: two saves at the same moment can pass this together; move it to a trigger if it matters.
     if ((count ?? 0) >= MAX_PROJECTS) {
-      return fail(`You've reached ${MAX_PROJECTS} projects. Delete one to save another.`);
+      return fail("You've reached the project limit. Delete one to save another.");
     }
     const created = await supabase
       .from("projects")
@@ -125,7 +129,7 @@ export async function getProject(id: string): Promise<Result<{ project: OpenedPr
 
 export async function renameProject(id: string, name: string): Promise<Result<{ name: string }>> {
   const parsed = nameSchema.safeParse(name);
-  if (!parsed.success) return fail(parsed.error.issues[0].message);
+  if (!parsed.success) return fail(firstProblem(parsed.error));
   if (!projectIdSchema.safeParse(id).success) return GONE;
   return asUser(async (supabase) => {
     const { data, error } = await supabase

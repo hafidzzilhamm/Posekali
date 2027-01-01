@@ -8,12 +8,14 @@ import { getLayout } from "@/features/photobooth/layouts";
 import type { Families } from "@/features/photobooth/lettering";
 import { stickers } from "@/features/photobooth/stickers";
 import { loadDesignFonts } from "@/features/photobooth/styles";
+import { useT } from "@/i18n/client";
+import type { Translate } from "@/i18n/translate";
 import { useStudio } from "./store";
 
-export function itemName(item: Item) {
+export function itemName(item: Item, t: Translate) {
   return item.kind === "text"
-    ? `“${item.text.replace(/\s+/g, " ").trim() || "Empty text"}”`
-    : (stickers.find((s) => s.id === item.sticker)?.name ?? "Sticker");
+    ? `“${item.text.replace(/\s+/g, " ").trim() || t("Empty text")}”`
+    : t(stickers.find((s) => s.id === item.sticker)?.name ?? "Sticker");
 }
 
 /**
@@ -77,6 +79,7 @@ function Handle({
   layer: React.RefObject<HTMLDivElement | null>;
   style: React.CSSProperties;
 }) {
+  const t = useT();
   const { select, updateItem, removeItem } = useStudio.getState();
   const gesture = useRef<Gesture | null>(null);
 
@@ -109,7 +112,7 @@ function Handle({
       <button
         type="button"
         aria-pressed={selected}
-        aria-label={`${itemName(item)}. Arrow keys move it, Delete removes it.`}
+        aria-label={t("{name}. Arrow keys move it, Delete removes it.", { name: itemName(item, t) })}
         className={cn(
           "pointer-events-auto absolute inset-0 cursor-move touch-none rounded-sm",
           // Small objects stay easy to grab with a finger.
@@ -143,7 +146,7 @@ function Handle({
         <>
           <button
             type="button"
-            aria-label={`Delete ${itemName(item)}`}
+            aria-label={t("Delete {name}", { name: itemName(item, t) })}
             onClick={() => removeItem(item.id)}
             className="pointer-events-auto absolute -top-6 -left-6 grid size-7 place-items-center rounded-full bg-white text-[#b3264a] shadow-md before:absolute before:-top-3 before:right-0 before:bottom-0 before:-left-3"
           >

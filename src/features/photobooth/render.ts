@@ -1,3 +1,4 @@
+import { Problem } from "@/i18n/translate";
 import { drawCropped, type Crop } from "./crop";
 import { getDecor } from "./decor";
 import { FOOTER, getLayout, slotRects, type Rect } from "./layouts";
@@ -29,7 +30,7 @@ function createCanvas(w: number, h: number) {
 
 function context(canvas: HTMLCanvasElement, options?: CanvasRenderingContext2DSettings): Ctx {
   const ctx = canvas.getContext("2d", options);
-  if (!ctx) throw new Error("This browser could not create a drawing surface.");
+  if (!ctx) throw new Problem("This browser could not create a drawing surface.");
   return ctx;
 }
 
@@ -220,7 +221,7 @@ export function exportStrip(input: RenderInput, format: ExportFormat, scale: num
         // Free the large backing store straight away; iOS caps total canvas memory.
         canvas.width = canvas.height = 0;
         if (blob) resolve(blob);
-        else reject(new Error("The image was too large for this browser. Try the standard size."));
+        else reject(new Problem("The image was too large for this browser. Try the standard size."));
       },
       `image/${format}`,
       0.94,

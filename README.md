@@ -41,7 +41,9 @@ Supabase enforces the rate limits on login and email. Review them under **Authen
 
 ```
 src/
-  app/                 Routes
+  app/[lang]/          Pages, built once per language
+  app/api, app/auth    Endpoints without a language
+  i18n/                Indonesian text, and the hooks that pick a language
   components/          Header, footer, and UI primitives (shadcn/ui pattern on Radix)
   config/site.ts       Brand name
   features/
@@ -53,7 +55,7 @@ src/
     auth/              Server actions, session, and forms
     marketing/         Landing page sections
   lib/supabase/        Server client and cookie settings
-  proxy.ts             Session refresh
+  proxy.ts             Language choice and session refresh
 supabase/migrations/   Database table, storage bucket, and access rules
 ```
 
@@ -63,6 +65,7 @@ supabase/migrations/   Database table, storage bucket, and access rules
 - **A design is plain JSON** (`Design` in `styles.ts`), separate from the photos. Frames only fill in its values, which is how styles can be mixed, shared as links, and saved as a database row.
 - **Photos stay local until someone saves.** The draft lives in IndexedDB. Uploads are re-encoded in the browser, which also strips location metadata. Photos are only sent when a signed-in person presses Save.
 - **A save can't break the last one.** Files never change once stored; an edited photo gets a new id. `startSave` says which files are missing, the browser sends them one at a time, and `finishSave` switches the project over and deletes unused files. The last save wins if two devices edit the same project.
+- **Indonesian first, English in Settings.** Components write English and wrap it in `t()`; `src/i18n/id.ts` maps each text to Indonesian. A text without a translation fails the type check. `proxy.ts` reads the `lang` cookie and serves `app/[lang]` behind the same address, so links work in either language.
 - **Row level security is the boundary.** The server uses the signed-in person's own permissions, never the secret key. Requests for photos go through `/api/projects/[id]/files/[file]`, which takes the folder from the session, not the address.
 - **Supabase is server-only.** Login runs in server actions, and the session is in httpOnly cookies that page scripts can't read. `proxy.ts` only refreshes the session; access is checked next to the data with `requireUser()`.
 - **Filters are pixel maths**, not `ctx.filter`, because Safari doesn't support it.

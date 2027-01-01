@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
 import { UploadStudio } from "@/features/upload/upload-studio";
 import { StudioBoundary } from "@/features/studio/studio-boundary";
+import { pageMeta } from "@/i18n/server";
 
-export const metadata: Metadata = { title: "Upload photos" };
+export const generateMetadata = pageMeta("Upload photos");
 
 export default function Page() {
   return (

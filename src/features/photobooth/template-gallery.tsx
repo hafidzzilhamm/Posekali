@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
 import { studioHref } from "./design-query";
 import { StripCanvas } from "./strip-canvas";
 import { designFor, styles, type StyleId } from "./styles";
@@ -12,12 +13,13 @@ const templates = styles.flatMap((style) =>
 );
 
 export function TemplateGallery() {
+  const t = useT();
   const [filter, setFilter] = useState<StyleId | "all">("all");
   const shown = templates.filter((t) => filter === "all" || t.style.id === filter);
   return (
     <>
-      <div role="group" aria-label="Show style" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 py-1">
-        {[{ id: "all" as const, name: "All" }, ...styles].map((s) => (
+      <div role="group" aria-label={t("Show style")} className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 py-1">
+        {[{ id: "all", name: "All" } as const, ...styles].map((s) => (
           <button
             key={s.id}
             type="button"
@@ -28,7 +30,7 @@ export function TemplateGallery() {
               s.id === filter ? "border border-transparent bg-ink text-canvas" : "glass hover:bg-[var(--glass-solid)]",
             )}
           >
-            {s.name}
+            {t(s.name)}
           </button>
         ))}
       </div>
@@ -46,8 +48,8 @@ export function TemplateGallery() {
                   design.layoutId === "grid" ? "w-56" : "w-32",
                 )}
               />
-              <span className="mt-3 block font-bold">{frame.name}</span>
-              <span className="block text-sm text-ink-soft">{style.name}</span>
+              <span className="mt-3 block font-bold">{t(frame.name)}</span>
+              <span className="block text-sm text-ink-soft">{t(style.name)}</span>
             </Link>
           </li>
         ))}

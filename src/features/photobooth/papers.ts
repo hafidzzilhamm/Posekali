@@ -1,3 +1,5 @@
+import type { Message } from "@/i18n/translate";
+
 export type PaperId =
   | "white" | "black" | "fog"
   | "confetti" | "gingham" | "dots"
@@ -7,7 +9,7 @@ export type PaperId =
 
 export type Paper = {
   id: string;
-  name: string;
+  name: Message;
   /** Text and line colour that reads on this paper. */
   ink: string;
   kind: "solid" | "gradient" | "gingham" | "dots" | "stripes" | "holo";

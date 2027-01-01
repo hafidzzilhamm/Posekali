@@ -3,6 +3,7 @@ import { getLayout } from "@/features/photobooth/layouts";
 import { loadDesignFonts } from "@/features/photobooth/styles";
 import { decodePhoto, useStudio, type Photo } from "@/features/studio/store";
 import { uid } from "@/lib/utils";
+import { Problem } from "@/i18n/translate";
 import { finishSave, getProject, startSave } from "./actions";
 import { fileUrl, MAX_FILE_BYTES, type SaveInput } from "./schema";
 
@@ -26,7 +27,7 @@ async function fitForUpload(photo: Photo): Promise<Blob> {
     canvas.height = photo.h;
     canvas.getContext("2d")?.drawImage(photo.image, 0, 0);
     blob = await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("A photo couldn't be prepared."))), "image/jpeg", quality),
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Problem("A photo couldn't be prepared."))), "image/jpeg", quality),
     );
   }
   canvas.width = canvas.height = 0;
@@ -39,8 +40,8 @@ async function upload(projectId: string, fileId: string, blob: Blob) {
     headers: { "Content-Type": "image/jpeg" },
     body: blob,
   });
-  if (response.status === 401) throw new Error("You're logged out. Log in, then save again.");
-  if (!response.ok) throw new Error("A photo didn't upload. Check your connection, then save again.");
+  if (response.status === 401) throw new Problem("You're logged out. Log in, then save again.");
+  if (!response.ok) throw new Problem("A photo didn't upload. Check your connection, then save again.");
 }
 
 /** Saves the current strip to the account. Only photos that aren't stored yet are sent. */
@@ -60,7 +61,7 @@ export async function saveStrip(name: string, asCopy: boolean, onProgress: (done
     preview,
   };
   const started = await startSave(input);
-  if (!started.ok) throw new Error(started.error);
+  if (!started.ok) throw new Problem(started.error);
   // Linked before the upload, so that trying again continues this project instead of making another.
   useStudio.getState().setProject({ id: started.id, name: input.name, dirty: true });
 
@@ -72,7 +73,7 @@ export async function saveStrip(name: string, asCopy: boolean, onProgress: (done
     onProgress(++done, started.missing.length);
   });
   const finished = await finishSave({ ...input, id: started.id });
-  if (!finished.ok) throw new Error(finished.error);
+  if (!finished.ok) throw new Problem(finished.error);
 
   const now = useStudio.getState();
   // Another strip may have been opened, or this one edited, while the photos were uploading.
@@ -84,12 +85,12 @@ export async function saveStrip(name: string, asCopy: boolean, onProgress: (done
 /** Replaces the strip on this device with a saved project. Nothing changes if a photo can't be loaded. */
 export async function openSavedProject(id: string) {
   const result = await getProject(id);
-  if (!result.ok) throw new Error(result.error);
+  if (!result.ok) throw new Problem(result.error);
   const { name, design, photos } = result.project;
   const loaded = new Array<Photo>(photos.length);
   await eachOf([...photos.entries()], async ([i, photo]) => {
     const response = await fetch(fileUrl(id, photo.id));
-    if (!response.ok) throw new Error("A photo in this project couldn't be loaded. Try again.");
+    if (!response.ok) throw new Problem("A photo in this project couldn't be loaded. Try again.");
     loaded[i] = await decodePhoto(photo, await response.blob());
   });
   useStudio.getState().openProject({ id, name, dirty: false }, design, loaded);

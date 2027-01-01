@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { OptionTile } from "@/components/ui/option-tile";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
 import { defaultCrop, drawCropped } from "./crop";
 import { decors, type DecorId } from "./decor";
 import { layouts, slotRects, SPACING, type LayoutId } from "./layouts";
@@ -17,11 +18,12 @@ type Picker<T> = { value: T; onChange: (value: T) => void; className?: string };
 const grid = "grid grid-cols-[repeat(auto-fill,minmax(5.25rem,1fr))] gap-1.5";
 
 export function PaperPicker({ value, onChange, className }: Picker<string>) {
+  const t = useT();
   const custom = value.startsWith("#");
   return (
-    <div role="group" aria-label="Paper" className={cn(grid, className)}>
+    <div role="group" aria-label={t("Paper")} className={cn(grid, className)}>
       {papers.map((paper) => (
-        <OptionTile key={paper.id} name={paper.name} selected={value === paper.id} onSelect={() => onChange(paper.id)}>
+        <OptionTile key={paper.id} name={t(paper.name)} selected={value === paper.id} onSelect={() => onChange(paper.id)}>
           <span className="h-11 w-full rounded-lg border" style={{ background: paperCss(paper) }} />
         </OptionTile>
       ))}
@@ -44,17 +46,18 @@ export function PaperPicker({ value, onChange, className }: Picker<string>) {
             className="absolute inset-0 size-full cursor-pointer opacity-0"
           />
         </span>
-        Any color
+        {t("Any color")}
       </label>
     </div>
   );
 }
 
 export function DecorPicker({ value, onChange, className }: Picker<DecorId>) {
+  const t = useT();
   return (
-    <div role="group" aria-label="Decoration" className={cn(grid, className)}>
+    <div role="group" aria-label={t("Decoration")} className={cn(grid, className)}>
       {decors.map((decor) => (
-        <OptionTile key={decor.id} name={decor.name} selected={value === decor.id} onSelect={() => onChange(decor.id)}>
+        <OptionTile key={decor.id} name={t(decor.name)} selected={value === decor.id} onSelect={() => onChange(decor.id)}>
           <DecorThumb id={decor.id} />
         </OptionTile>
       ))}
@@ -85,10 +88,11 @@ export function LookPicker({
   photo,
   className,
 }: Picker<LookId> & { /** Shown in the thumbnails; the example photo by default. */ photo?: RenderPhoto }) {
+  const t = useT();
   return (
-    <div role="group" aria-label="Filter" className={cn(grid, className)}>
+    <div role="group" aria-label={t("Filter")} className={cn(grid, className)}>
       {looks.map((look) => (
-        <OptionTile key={look.id} name={look.name} selected={value === look.id} onSelect={() => onChange(look.id)}>
+        <OptionTile key={look.id} name={t(look.name)} selected={value === look.id} onSelect={() => onChange(look.id)}>
           <LookThumb look={look} photo={photo} />
         </OptionTile>
       ))}
@@ -113,8 +117,9 @@ function LookThumb({ look, photo }: { look: Look; photo?: RenderPhoto }) {
 }
 
 export function LetteringPicker({ value, onChange, className }: Picker<LetteringId>) {
+  const t = useT();
   return (
-    <div role="group" aria-label="Lettering" className={cn("grid grid-cols-2 gap-1.5", className)}>
+    <div role="group" aria-label={t("Lettering")} className={cn("grid grid-cols-2 gap-1.5", className)}>
       {letterings.map((l) => (
         <button
           key={l.id}
@@ -127,7 +132,7 @@ export function LetteringPicker({ value, onChange, className }: Picker<Lettering
           )}
           style={{ fontFamily: `var(${l.cssVar})`, fontWeight: l.weight }}
         >
-          {l.name}
+          {t(l.name)}
         </button>
       ))}
     </div>
@@ -135,13 +140,14 @@ export function LetteringPicker({ value, onChange, className }: Picker<Lettering
 }
 
 export function LayoutPicker({ value, onChange, className }: Picker<LayoutId>) {
+  const t = useT();
   return (
-    <div role="group" aria-label="Layout" className={cn("grid grid-cols-3 gap-1.5", className)}>
+    <div role="group" aria-label={t("Layout")} className={cn("grid grid-cols-3 gap-1.5", className)}>
       {layouts.map((layout) => (
         <OptionTile
           key={layout.id}
-          name={layout.name}
-          detail={layout.size}
+          name={t(layout.name)}
+          detail={t(layout.size)}
           selected={value === layout.id}
           onSelect={() => onChange(layout.id)}
         >

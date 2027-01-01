@@ -15,6 +15,8 @@ import { LetteringPicker } from "@/features/photobooth/pickers";
 import { drawSticker, stickerGroups, stickers } from "@/features/photobooth/stickers";
 import type { DateMode } from "@/features/photobooth/styles";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
+import type { Message } from "@/i18n/translate";
 import { Group } from "./group";
 import { itemName } from "./item-layer";
 import { useStudio } from "./store";
@@ -29,6 +31,7 @@ function usePaperScale() {
 }
 
 export function StickersPanel() {
+  const t = useT();
   const selected = useSelected();
   const addItem = useStudio((s) => s.addItem);
   const full = useStudio((s) => s.design.items.length >= MAX_ITEMS);
@@ -36,20 +39,20 @@ export function StickersPanel() {
   return (
     <>
       {selected?.kind === "sticker" && (
-        <Group title={itemName(selected)}>
+        <Group title={itemName(selected, t)}>
           <ItemControls item={selected} />
         </Group>
       )}
-      {full && <p className="mb-3 text-sm">That&apos;s the limit of {MAX_ITEMS} objects. Delete one to add another.</p>}
+      {full && <p className="mb-3 text-sm">{t("That's the limit of {max} objects. Delete one to add another.", { max: MAX_ITEMS })}</p>}
       {stickerGroups.map((group) => (
-        <Group key={group} title={group}>
+        <Group key={group} title={t(group)}>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] gap-1.5">
             {stickers
               .filter((s) => s.group === group)
               .map((s) => (
                 <OptionTile
                   key={s.id}
-                  name={s.name}
+                  name={t(s.name)}
                   onSelect={() => addItem({ kind: "sticker", sticker: s.id, size: 170 * scale, flip: false })}
                 >
                   <StickerThumb id={s.id} />
@@ -79,13 +82,14 @@ function StickerThumb({ id }: { id: string }) {
   );
 }
 
-const dateModes: { value: DateMode; label: string }[] = [
+const dateModes: { value: DateMode; label: Message }[] = [
   { value: "off", label: "Off" },
   { value: "footer", label: "Under photos" },
   { value: "stamp", label: "On photo" },
 ];
 
 export function TextPanel() {
+  const t = useT();
   const design = useStudio((s) => s.design);
   const { setDesign, addItem } = useStudio.getState();
   const selected = useSelected();
@@ -93,12 +97,12 @@ export function TextPanel() {
   return (
     <>
       {selected?.kind === "text" && (
-        <Group title="Selected text">
+        <Group title={t("Selected text")}>
           <TextControls item={selected} />
           <ItemControls item={selected} />
         </Group>
       )}
-      <Group title="Text on the strip">
+      <Group title={t("Text on the strip")}>
         <Button
           variant="glass"
           className="w-full"
@@ -106,7 +110,7 @@ export function TextPanel() {
           onClick={() =>
             addItem({
               kind: "text",
-              text: "Your text",
+              text: t("Your text"),
               lettering: design.lettering,
               color: "#ffffff",
               outline: true,
@@ -114,24 +118,24 @@ export function TextPanel() {
             })
           }
         >
-          <Plus /> Add text
+          <Plus /> {t("Add text")}
         </Button>
       </Group>
-      <Group title="Under the photos">
+      <Group title={t("Under the photos")}>
         <div className="grid gap-4">
           <Field
-            label="Caption"
+            label={t("Caption")}
             value={design.caption}
             maxLength={CAPTION_MAX}
-            placeholder="Names, a place, an inside joke"
+            placeholder={t("Names, a place, an inside joke")}
             onChange={(e) => setDesign({ caption: e.target.value })}
           />
           <div className="grid gap-1.5">
-            <span className="text-sm font-semibold">Date</span>
-            <Segmented label="Date" value={design.date} options={dateModes} onChange={(date) => setDesign({ date })} />
+            <span className="text-sm font-semibold">{t("Date")}</span>
+            <Segmented label={t("Date")} value={design.date} options={dateModes.map((o) => ({ ...o, label: t(o.label) }))} onChange={(date) => setDesign({ date })} />
           </div>
           <div className="grid gap-1.5">
-            <span className="text-sm font-semibold">Lettering</span>
+            <span className="text-sm font-semibold">{t("Lettering")}</span>
             <LetteringPicker value={design.lettering} onChange={(lettering) => setDesign({ lettering })} />
           </div>
         </div>
@@ -142,29 +146,30 @@ export function TextPanel() {
 }
 
 function TextControls({ item }: { item: TextItem }) {
+  const t = useT();
   const updateItem = useStudio((s) => s.updateItem);
   const change = (patch: Partial<TextItem>) => updateItem(item.id, patch);
   return (
     <div className="mb-4 grid gap-4">
       <label className="grid gap-1.5 text-sm font-semibold">
-        Words
+        {t("Words")}
         <textarea
           value={item.text}
           rows={2}
           maxLength={TEXT_MAX}
-          onFocus={(e) => item.text === "Your text" && e.currentTarget.select()}
+          onFocus={(e) => item.text === t("Your text") && e.currentTarget.select()}
           onChange={(e) => change({ text: e.target.value })}
           className="w-full resize-none rounded-control border bg-field px-3.5 py-2.5 text-base font-normal"
         />
       </label>
       <LetteringPicker value={item.lettering} onChange={(lettering) => change({ lettering })} />
-      <ColorPicker label="Color" value={item.color} colors={inkColors} onChange={(color) => change({ color })} />
+      <ColorPicker label={t("Color")} value={item.color} colors={inkColors} onChange={(color) => change({ color })} />
       <Segmented
-        label="Edge"
+        label={t("Edge")}
         value={item.outline ? "on" : "off"}
         options={[
-          { value: "on", label: "With edge" },
-          { value: "off", label: "No edge" },
+          { value: "on", label: t("With edge") },
+          { value: "off", label: t("No edge") },
         ]}
         onChange={(v) => change({ outline: v === "on" })}
       />
@@ -174,15 +179,16 @@ function TextControls({ item }: { item: TextItem }) {
 
 /** Size, rotation, layer order, copy and delete. The same for stickers and text. */
 function ItemControls({ item }: { item: Item }) {
+  const t = useT();
   const { updateItem, duplicateItem, removeItem, shiftItem } = useStudio.getState();
   const index = useStudio((s) => s.design.items.findIndex((i) => i.id === item.id));
   const count = useStudio((s) => s.design.items.length);
   const { min, max } = ITEM_SIZE[item.kind];
   return (
     <div className="grid gap-3">
-      <Slider label="Size" value={Math.round(item.size)} min={min} max={max} onChange={(size) => updateItem(item.id, { size })} />
+      <Slider label={t("Size")} value={Math.round(item.size)} min={min} max={max} onChange={(size) => updateItem(item.id, { size })} />
       <Slider
-        label="Rotation"
+        label={t("Rotation")}
         value={Math.round(item.rotation)}
         min={-180}
         max={180}
@@ -190,21 +196,21 @@ function ItemControls({ item }: { item: Item }) {
         onChange={(rotation) => updateItem(item.id, { rotation })}
       />
       <div className="flex flex-wrap gap-1.5">
-        <Button variant="glass" size="icon" aria-label="Bring forward" title="Bring forward" disabled={index === count - 1} onClick={() => shiftItem(item.id, 1)}>
+        <Button variant="glass" size="icon" aria-label={t("Bring forward")} title={t("Bring forward")} disabled={index === count - 1} onClick={() => shiftItem(item.id, 1)}>
           <ArrowUp />
         </Button>
-        <Button variant="glass" size="icon" aria-label="Send backward" title="Send backward" disabled={index === 0} onClick={() => shiftItem(item.id, -1)}>
+        <Button variant="glass" size="icon" aria-label={t("Send backward")} title={t("Send backward")} disabled={index === 0} onClick={() => shiftItem(item.id, -1)}>
           <ArrowDown />
         </Button>
         {item.kind === "sticker" && (
-          <Button variant="glass" size="icon" aria-label="Flip" title="Flip" onClick={() => updateItem(item.id, { flip: !item.flip })}>
+          <Button variant="glass" size="icon" aria-label={t("Flip")} title={t("Flip")} onClick={() => updateItem(item.id, { flip: !item.flip })}>
             <CaretsToAxisDashedVertical />
           </Button>
         )}
-        <Button variant="glass" size="icon" aria-label="Duplicate" title="Duplicate" disabled={count >= MAX_ITEMS} onClick={() => duplicateItem(item.id)}>
+        <Button variant="glass" size="icon" aria-label={t("Duplicate")} title={t("Duplicate")} disabled={count >= MAX_ITEMS} onClick={() => duplicateItem(item.id)}>
           <Copy />
         </Button>
-        <Button variant="danger" size="icon" aria-label="Delete" title="Delete" className="ml-auto" onClick={() => removeItem(item.id)}>
+        <Button variant="danger" size="icon" aria-label={t("Delete")} title={t("Delete")} className="ml-auto" onClick={() => removeItem(item.id)}>
           <Trash2 />
         </Button>
       </div>
@@ -214,12 +220,13 @@ function ItemControls({ item }: { item: Item }) {
 
 /** Every object, front to back, so that covered ones can still be selected. */
 function Layers() {
+  const t = useT();
   const items = useStudio((s) => s.design.items);
   const selectedId = useStudio((s) => s.selectedId);
   const select = useStudio((s) => s.select);
   if (!items.length) return null;
   return (
-    <Group title="Layers, front to back">
+    <Group title={t("Layers, front to back")}>
       <ol className="grid gap-1">
         {[...items].reverse().map((item) => (
           <li key={item.id}>
@@ -232,7 +239,7 @@ function Layers() {
                 item.id === selectedId && "bg-iris-soft font-semibold text-iris",
               )}
             >
-              {itemName(item)}
+              {itemName(item, t)}
             </button>
           </li>
         ))}

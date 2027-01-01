@@ -2,6 +2,8 @@
 
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
+import type { Message } from "@/i18n/translate";
 
 /** A row of color swatches, ending with the system picker for any other color. */
 export function ColorPicker({
@@ -12,9 +14,10 @@ export function ColorPicker({
 }: {
   label: string;
   value: string;
-  colors: readonly { value: string; name: string }[];
+  colors: readonly { value: string; name: Message }[];
   onChange: (value: string) => void;
 }) {
+  const t = useT();
   const custom = !colors.some((c) => c.value === value);
   const dot = "relative grid size-9 place-items-center rounded-full border border-ink/25";
   return (
@@ -25,7 +28,7 @@ export function ColorPicker({
           <button
             key={c.value}
             type="button"
-            aria-label={c.name}
+            aria-label={t(c.name)}
             aria-pressed={c.value === value}
             onClick={() => onChange(c.value)}
             className={cn(dot, c.value === value && "ring-2 ring-iris ring-offset-2 ring-offset-canvas")}
@@ -42,7 +45,7 @@ export function ColorPicker({
           )}
           style={{ background: custom ? value : "conic-gradient(#ff8fa8, #ffd36b, #9be8a8, #7fc8ff, #b49bff, #ff8fa8)" }}
         >
-          <span className="sr-only">Any color</span>
+          <span className="sr-only">{t("Any color")}</span>
           <input
             type="color"
             value={value}
@@ -55,7 +58,7 @@ export function ColorPicker({
   );
 }
 
-export const inkColors = [
+export const inkColors: { value: string; name: Message }[] = [
   { value: "#ffffff", name: "White" },
   { value: "#16181d", name: "Black" },
   { value: "#5a4fd0", name: "Violet" },
@@ -64,4 +67,4 @@ export const inkColors = [
   { value: "#ffd84d", name: "Yellow" },
   { value: "#2f9e6e", name: "Green" },
   { value: "#2f7fe0", name: "Blue" },
-] as const;
+];

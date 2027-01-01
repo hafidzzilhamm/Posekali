@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { SiteHeader } from "@/components/site-header";
 import { supabaseConfig } from "@/lib/supabase/config";
+import { getT } from "@/i18n/server";
 
 export function AuthCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -22,14 +23,15 @@ export function AuthCard({ title, children }: { title: string; children: React.R
 }
 
 async function GuestNotice() {
+  const t = await getT();
   // Read the configuration per request, not at build time.
   await connection();
   if (supabaseConfig) return null;
   return (
     <p className="mb-5 rounded-control bg-iris-soft px-3.5 py-2.5 text-sm">
-      Accounts aren&apos;t switched on here yet.{" "}
+      {t("Accounts aren't switched on here yet.")}{" "}
       <Link href="/studio" className="font-semibold underline underline-offset-2">
-        Use the photobooth as a guest
+        {t("Use the photobooth as a guest")}
       </Link>
       .
     </p>

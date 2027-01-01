@@ -3,11 +3,15 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { useT } from "@/i18n/client";
+import type { Message } from "@/i18n/translate";
 import type { FormState } from "./actions";
 
 type FieldName = "name" | "email" | "password" | "new-password";
 
-const fieldProps: Record<FieldName, React.ComponentProps<typeof Field>> = {
+type FieldProps = Omit<React.ComponentProps<typeof Field>, "label" | "hint"> & { label: Message; hint?: Message };
+
+const fieldProps: Record<FieldName, FieldProps> = {
   name: { label: "Name", name: "name", autoComplete: "name", maxLength: 60 },
   email: { label: "Email", name: "email", type: "email", autoComplete: "email" },
   password: { label: "Password", name: "password", type: "password", autoComplete: "current-password" },
@@ -30,39 +34,43 @@ export function AuthForm({
 }: {
   action: (state: FormState, form: FormData) => Promise<FormState>;
   fields: readonly FieldName[];
-  submit: string;
+  submit: Message;
   next?: string;
   defaults?: FormState["values"];
 }) {
+  const t = useT();
   const [state, formAction, pending] = useActionState(action, {});
   const values: Record<string, string | undefined> = { ...defaults, ...state.values };
   return (
     <form action={formAction} className="grid gap-4">
       {next && <input type="hidden" name="next" value={next} />}
       {fields.map((field) => {
-        const props = fieldProps[field];
+        const { label, hint, ...props } = fieldProps[field];
+        const problem = state.fields?.[props.name as string]?.[0];
         return (
           <Field
             key={field}
             required
             {...props}
+            label={t(label)}
+            hint={hint && t(hint)}
             defaultValue={values[field]}
-            error={state.fields?.[props.name as string]?.[0]}
+            error={problem && t(problem)}
           />
         );
       })}
       {state.error && (
         <p role="alert" className="rounded-control bg-danger/10 px-3.5 py-2.5 text-sm text-danger">
-          {state.error}
+          {t(state.error, state.values)}
         </p>
       )}
       {state.success && (
         <p role="status" className="rounded-control bg-iris-soft px-3.5 py-2.5 text-sm">
-          {state.success}
+          {t(state.success, state.values)}
         </p>
       )}
       <Button type="submit" disabled={pending}>
-        {pending ? "One moment…" : submit}
+        {t(pending ? "One moment…" : submit)}
       </Button>
     </form>
   );

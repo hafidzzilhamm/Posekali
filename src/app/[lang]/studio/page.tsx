@@ -1,9 +1,9 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
 import { StudioBoundary } from "@/features/studio/studio-boundary";
 import { StyleStudio } from "@/features/studio/style-studio";
+import { pageMeta } from "@/i18n/server";
 
-export const metadata: Metadata = { title: "Pick a style" };
+export const generateMetadata = pageMeta("Pick a style");
 
 export default function StudioPage() {
   return (

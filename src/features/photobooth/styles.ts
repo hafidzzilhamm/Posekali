@@ -1,3 +1,4 @@
+import type { Message } from "@/i18n/translate";
 import type { DecorId } from "./decor";
 import type { Item } from "./items";
 import type { LayoutId } from "./layouts";
@@ -31,7 +32,7 @@ export type Design = {
 
 export type Frame = {
   id: string;
-  name: string;
+  name: Message;
   paper: PaperId;
   decor: DecorId;
   look: LookId;
@@ -40,8 +41,8 @@ export type Frame = {
 
 export type BoothStyle = {
   id: StyleId;
-  name: string;
-  description: string;
+  name: Message;
+  description: Message;
   lettering: LetteringId;
   date: DateMode;
   layout: LayoutId;

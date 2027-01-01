@@ -264,9 +264,10 @@ if (typeof window !== "undefined") {
       for (const { url } of reachablePhotos(previous)) if (!inUse.has(url)) URL.revokeObjectURL(url);
     }
     if (state.status !== "ready") return;
-    // At once: a stale link would claim the strip is saved after its project was deleted.
-    if (state.project !== previous.project) return saveNow();
-    if (state.design === previous.design && state.photos === previous.photos) return;
+    // At once: photos can't be made again, and a stale link would claim the strip is saved after
+    // its project was deleted. A browser closing the page doesn't wait for a write to finish.
+    if (state.photos !== previous.photos || state.project !== previous.project) return saveNow();
+    if (state.design === previous.design) return;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(saveNow, 350);
   });

@@ -1,10 +1,11 @@
 import { clamp } from "@/lib/utils";
+import type { Message } from "@/i18n/translate";
 
 export type LookId = "none" | "mono" | "noir" | "film" | "glow" | "chrome" | "pop";
 
 export type Look = {
   id: LookId;
-  name: string;
+  name: Message;
   saturation: number;
   contrast: number;
   /** Added to r, g, b after contrast. */
@@ -34,7 +35,7 @@ export type Adjust = { brightness: number; contrast: number; saturation: number;
 
 export const noAdjust: Adjust = { brightness: 0, contrast: 0, saturation: 0, temperature: 0 };
 
-export const adjustments: readonly { key: keyof Adjust; name: string }[] = [
+export const adjustments: readonly { key: keyof Adjust; name: Message }[] = [
   { key: "brightness", name: "Brightness" },
   { key: "contrast", name: "Contrast" },
   { key: "saturation", name: "Saturation" },

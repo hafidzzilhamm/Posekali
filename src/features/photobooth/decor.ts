@@ -1,3 +1,4 @@
+import type { Message } from "@/i18n/translate";
 import type { Rect } from "./layouts";
 import { at, bow, crown, flower, glint, glow, heart, metal, planet, squiggle, star, TAU, type Ctx } from "./shapes";
 
@@ -37,7 +38,7 @@ function eachCorner(
   });
 }
 
-type Decor = { id: DecorId; name: string; draw: (ctx: Ctx, scene: Scene) => void };
+type Decor = { id: DecorId; name: Message; draw: (ctx: Ctx, scene: Scene) => void };
 
 export const decors: readonly Decor[] = [
   { id: "none", name: "None", draw: () => {} },

@@ -6,11 +6,13 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { StripCanvas } from "@/features/photobooth/strip-canvas";
 import { getStyle } from "@/features/photobooth/styles";
+import { useT } from "@/i18n/client";
 import { useStudio } from "./store";
 import { useStrip } from "./use-strip";
 
 /** The strip in progress on this device, or a way to start one. */
 export function DraftCard() {
+  const t = useT();
   const status = useStudio((s) => s.status);
   const load = useStudio((s) => s.load);
   const project = useStudio((s) => s.project);
@@ -21,13 +23,13 @@ export function DraftCard() {
   if (!photos.length) {
     return (
       <div className="grid justify-items-start gap-4">
-        <h2 className="display text-3xl">No strip in progress</h2>
+        <h2 className="display text-3xl">{t("No strip in progress")}</h2>
         <p className="max-w-[42ch] text-ink-soft">
-          Pick a style and take a few photos. Your strip waits here if you leave before it&apos;s finished.
+          {t("Pick a style and take a few photos. Your strip waits here if you leave before it's finished.")}
         </p>
         <Button asChild>
           <Link href="/studio">
-            <Camera /> Start a strip
+            <Camera /> {t("Start a strip")}
           </Link>
         </Button>
       </div>
@@ -36,24 +38,27 @@ export function DraftCard() {
   return (
     <div className="flex flex-wrap items-center gap-8">
       <div className={design.layoutId === "strip" || design.layoutId === "trio" ? "w-28" : "w-44"}>
-        <StripCanvas design={design} photos={used} takenAt={takenAt} label="Your strip in progress" />
+        <StripCanvas design={design} photos={used} takenAt={takenAt} label={t("Your strip in progress")} />
       </div>
       <div className="grid justify-items-start gap-3">
-        <h2 className="display text-3xl">Your strip in progress</h2>
+        <h2 className="display text-3xl">{t("Your strip in progress")}</h2>
         <p className="text-ink-soft">
-          {getStyle(design.styleId).name}, {used.length} of {slots} photos.{" "}
-          {!project
-            ? "Saved on this device only."
-            : project.dirty
-              ? `Has changes that aren't saved to “${project.name}” yet.`
-              : `Saved as “${project.name}”.`}
+          {t("{style}, {count} of {slots} photos.", { style: t(getStyle(design.styleId).name), count: used.length, slots })}{" "}
+          {t(
+            !project
+              ? "Saved on this device only."
+              : project.dirty
+                ? "Has changes that aren't saved to “{name}” yet."
+                : "Saved as “{name}”.",
+            { name: project?.name },
+          )}
         </p>
         <div className="mt-1 flex flex-wrap gap-2">
           <Button asChild>
-            <Link href="/studio/editor">{missing ? "Keep going" : "Finish strip"}</Link>
+            <Link href="/studio/editor">{t(missing ? "Keep going" : "Finish strip")}</Link>
           </Button>
           <Button asChild variant="glass">
-            <Link href="/studio">Change style</Link>
+            <Link href="/studio">{t("Change style")}</Link>
           </Button>
         </div>
       </div>
