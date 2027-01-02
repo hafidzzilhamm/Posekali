@@ -31,12 +31,14 @@ export function AuthForm({
   submit,
   next,
   defaults,
+  danger,
 }: {
   action: (state: FormState, form: FormData) => Promise<FormState>;
   fields: readonly FieldName[];
   submit: Message;
   next?: string;
   defaults?: FormState["values"];
+  danger?: boolean;
 }) {
   const t = useT();
   const [state, formAction, pending] = useActionState(action, {});
@@ -69,7 +71,7 @@ export function AuthForm({
           {t(state.success, state.values)}
         </p>
       )}
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" variant={danger ? "danger" : "primary"} disabled={pending}>
         {t(pending ? "One moment…" : submit)}
       </Button>
     </form>

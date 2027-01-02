@@ -84,3 +84,59 @@ create or replace function public.share_url(share_id text) returns text
   as $$ select url from public.shares where id = share_id and expires_at > now() $$;
 revoke execute on function public.share_url(text) from public;
 grant execute on function public.share_url(text) to anon, authenticated;
+
+-- Daily cleanup of strips whose link has ended, called by /api/cleanup without an account or a
+-- secret key. Anyone may call it: all it can do is delete what should be gone already. The rules on
+-- storage.objects only apply while deleting, so nobody can read or list those files through them.
+create or replace function public.share_ended(file text) returns boolean
+  language sql stable security definer set search_path = ''
+  as $$ select exists (
+    select 1 from public.shares
+    where id = substring(file from '/shared/([a-z0-9]{16})\.jpg$')
+      and file = user_id::text || '/shared/' || id || '.jpg'
+      and expires_at < now()
+  ) $$;
+revoke execute on function public.share_ended(text) from public;
+grant execute on function public.share_ended(text) to anon;
+
+drop policy if exists "Cleanup finds ended links" on storage.objects;
+create policy "Cleanup finds ended links" on storage.objects
+  for select to anon
+  using (bucket_id = 'projects' and storage.operation() like '%object.delete_many' and public.share_ended(name));
+
+drop policy if exists "Cleanup deletes ended links" on storage.objects;
+create policy "Cleanup deletes ended links" on storage.objects
+  for delete to anon
+  using (bucket_id = 'projects' and storage.operation() like '%object.delete_many' and public.share_ended(name));
+
+-- Forgets ended links whose file is gone, then returns up to 100 files that still have to be deleted.
+create or replace function public.clean_shares() returns setof text
+  language plpgsql security definer set search_path = ''
+  as $$ begin
+    delete from public.shares s
+    where s.expires_at < now() and not exists (
+      select 1 from storage.objects o
+      where o.bucket_id = 'projects' and o.name = s.user_id::text || '/shared/' || s.id || '.jpg'
+    );
+    return query
+      select s.user_id::text || '/shared/' || s.id || '.jpg' from public.shares s
+      where s.expires_at < now() order by s.expires_at limit 100;
+  end $$;
+revoke execute on function public.clean_shares() from public;
+grant execute on function public.clean_shares() to anon;
+
+-- Lets people delete their own account, which also deletes their rows in the tables above. Files have
+-- to be deleted first through the Storage API, because afterwards nobody would be allowed to.
+create or replace function public.delete_account() returns void
+  language plpgsql security definer set search_path = ''
+  as $$ begin
+    if exists (
+      select 1 from storage.objects
+      where bucket_id = 'projects' and (storage.foldername(name))[1] = auth.uid()::text
+    ) then
+      raise exception 'Delete the files first';
+    end if;
+    delete from auth.users where id = auth.uid();
+  end $$;
+revoke execute on function public.delete_account() from public, anon;
+grant execute on function public.delete_account() to authenticated;

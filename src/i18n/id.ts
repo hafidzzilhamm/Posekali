@@ -549,6 +549,23 @@ export const id = {
   "Password saved.": "Kata sandi sudah diganti.",
   "Name saved.": "Nama sudah disimpan.",
 
+  // Account deletion, privacy, and terms. The pages themselves are in features/legal/content.ts.
+  "Delete account": "Hapus akun",
+  "Delete your account?": "Hapus akun kamu?",
+  "Your account, saved strips, and QR codes will be gone for good. The strip on this device and the ones you downloaded stay.":
+    "Akun, strip tersimpan, dan kode QR kamu dihapus dan tidak bisa dikembalikan. Strip di perangkat ini dan yang sudah kamu unduh tetap ada.",
+  "Deletes your account and everything saved in it.": "Menghapus akun dan semua yang tersimpan di dalamnya.",
+  "Your account has been deleted.": "Akun kamu sudah dihapus.",
+  "That password isn't right.": "Kata sandinya salah.",
+  "Your account couldn't be deleted completely. Try again in a minute.": "Akunnya belum terhapus sepenuhnya. Coba lagi sebentar lagi.",
+  "By creating an account, you agree to the": "Dengan membuat akun, kamu menyetujui",
+  "and the": "dan",
+  Privacy: "Privasi",
+  Terms: "Syarat",
+  "Privacy policy": "Kebijakan privasi",
+  "Terms of use": "Syarat pemakaian",
+  "In effect since {date}.": "Berlaku sejak {date}.",
+
   // Settings
   Language: "Bahasa",
   "The language of the site. Text on your strips stays as you wrote it.": "Tulisan yang kamu buat di strip tidak ikut berubah.",

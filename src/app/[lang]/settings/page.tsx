@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { logOut, updateProfile } from "@/features/auth/actions";
 import { AuthForm } from "@/features/auth/auth-form";
+import { DeleteAccountButton } from "@/features/auth/delete-account";
 import { getUser } from "@/features/auth/session";
 import { SHARE_DAYS } from "@/features/share/limits";
 import { DeleteLinksButton } from "@/features/share/qr-share";
@@ -55,6 +56,9 @@ async function Account() {
             </Button>
           </form>
         </div>
+      </Row>
+      <Row title={t("Delete account")} hint={t("Deletes your account and everything saved in it.")}>
+        <DeleteAccountButton />
       </Row>
     </>
   );

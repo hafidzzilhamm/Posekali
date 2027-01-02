@@ -9,7 +9,10 @@ const newPassword = z
   .refine((value) => new TextEncoder().encode(value).length <= 72, "Use a shorter password." satisfies Message);
 const name = z.string().trim().min(1, "Enter your name." satisfies Message).max(60, "Use 60 characters or fewer." satisfies Message);
 
-export const loginSchema = z.object({ email, password: z.string().min(1, "Enter your password." satisfies Message).max(200) });
+const currentPassword = z.string().min(1, "Enter your password." satisfies Message).max(200);
+
+export const loginSchema = z.object({ email, password: currentPassword });
+export const currentPasswordSchema = z.object({ password: currentPassword });
 export const registerSchema = z.object({ name, email, password: newPassword });
 export const emailSchema = z.object({ email });
 export const passwordSchema = z.object({ password: newPassword });

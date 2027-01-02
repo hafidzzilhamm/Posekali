@@ -31,3 +31,12 @@ export async function removeFiles(supabase: SupabaseClient, userId: string, proj
   const { error } = await supabase.storage.from(BUCKET).remove(files.map((f) => filePath(userId, projectId, f)));
   if (error) throw error;
 }
+
+/** Everything an account has stored, including leftovers of projects that are no longer listed. */
+export async function removeAllFiles(supabase: SupabaseClient, userId: string) {
+  const { data: folders, error } = await supabase.storage.from(BUCKET).list(userId, { limit: 1000 });
+  if (error) throw error;
+  for (const { name } of folders) {
+    await removeFiles(supabase, userId, name, await listFiles(supabase, userId, name));
+  }
+}

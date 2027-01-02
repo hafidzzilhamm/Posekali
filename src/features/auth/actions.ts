@@ -4,10 +4,11 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { removeAllFiles } from "@/features/projects/storage";
 import type { Message } from "@/i18n/translate";
 import { createSupabase } from "@/lib/supabase/server";
 import { safeNext } from "./safe-next";
-import { emailSchema, loginSchema, passwordSchema, profileSchema, registerSchema } from "./schemas";
+import { currentPasswordSchema, emailSchema, loginSchema, passwordSchema, profileSchema, registerSchema } from "./schemas";
 
 export type FormState = {
   /** May name one of the values below, such as {email}. The form translates it. */
@@ -136,6 +137,30 @@ export async function updateProfile(_: FormState, form: FormData): Promise<FormS
   if (error) return { error: explain(error), values: { name: parsed.data.name } };
   revalidatePath("/", "layout");
   return { success: "Name saved.", values: { name: parsed.data.name } };
+}
+
+/** Asks for the password again, because this can't be undone. */
+export async function deleteAccount(_: FormState, form: FormData): Promise<FormState> {
+  const parsed = currentPasswordSchema.safeParse({ password: text(form, "password") });
+  if (!parsed.success) return invalid(parsed.error, form);
+  const supabase = await createSupabase();
+  if (!supabase) return NOT_CONFIGURED;
+  const { data } = await supabase.auth.getUser();
+  if (!data.user?.email) redirect("/login?next=/settings");
+  const { error } = await supabase.auth.signInWithPassword({ email: data.user.email, password: parsed.data.password });
+  if (error) return { error: error.code === "invalid_credentials" ? "That password isn't right." : explain(error) };
+  try {
+    // Files first: if that fails, the account still exists and this can be tried again.
+    await removeAllFiles(supabase, data.user.id);
+    const deleted = await supabase.rpc("delete_account");
+    if (deleted.error) throw deleted.error;
+  } catch (problem) {
+    console.error("Could not delete an account", problem);
+    return { error: "Your account couldn't be deleted completely. Try again in a minute." };
+  }
+  await supabase.auth.signOut({ scope: "local" });
+  revalidatePath("/", "layout");
+  redirect("/login?problem=deleted");
 }
 
 export async function logOut() {

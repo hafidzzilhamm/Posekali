@@ -29,9 +29,11 @@ Without these settings nobody can log in, so everyone can download and use the s
 2. Copy `.env.example` to `.env.local`. Fill in `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from **Project Settings > API Keys**. Never use the secret key here.
 3. Set `SITE_URL` to the site's public address.
 4. In Supabase, under **Authentication > URL Configuration**, set the Site URL to the same address and add `<SITE_URL>/auth/callback` to the redirect URLs. In development that is `http://localhost:3000/auth/callback`.
-5. In Supabase, open **SQL Editor**, paste [the migration](supabase/migrations/20270101000000_projects.sql), and run it. It creates the tables for projects and short links, a private storage bucket, and the rules that keep each account's files to itself. It is safe to run again.
+5. In Supabase, open **SQL Editor**, paste [the migration](supabase/migrations/20270101000000_projects.sql), and run it. It creates the tables for projects and short links, a private storage bucket, the rules that keep each account's files to itself, and the functions behind account deletion and the daily cleanup. Run it again after every update of that file; your data stays.
 
-On a host such as Vercel, put the same three values in the project's environment variables, then redeploy.
+On a host such as Vercel, put the same values in the project's environment variables, then redeploy. `vercel.json` makes Vercel call `/api/cleanup` once a day. Elsewhere, schedule that request yourself.
+
+The privacy policy and terms are in `src/features/legal/content.ts`. They describe what the code does, and no lawyer has checked them. Set `CONTACT_EMAIL` to show an address for questions, and update `LEGAL_DATE` when you change the texts.
 
 Email links use Supabase's default templates and must be opened in the browser that requested them. To allow any device, point the templates at `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=signup&next=/dashboard` (and `type=recovery&next=/reset-password` for resets).
 
@@ -55,6 +57,7 @@ src/
     share/             QR codes and short links
     auth/              Server actions, session, and forms
     marketing/         Landing page sections
+    legal/             Privacy policy and terms, in both languages
   lib/supabase/        Server client and cookie settings
   proxy.ts             Language choice and session refresh
 supabase/migrations/   Database table, storage bucket, and access rules
@@ -68,6 +71,8 @@ supabase/migrations/   Database table, storage bucket, and access rules
 - **A save can't break the last one.** Files never change once stored; an edited photo gets a new id. `startSave` says which files are missing, the browser sends them one at a time, and `finishSave` switches the project over and deletes unused files. The last save wins if two devices edit the same project.
 - **QR codes upload one picture.** Making a code stores the finished strip, never the original photos, for 7 days. `/s/[id]` looks up the short link and redirects to the file; visitors can open a link they know but can't list any. The Share button hands the picture to the phone's own share sheet and uploads nothing.
 - **Downloading needs an account.** `download-slot.tsx` checks the session on the server and shows either the download options or a login prompt. The picture is made in the browser, so this is a prompt and not protection: a screenshot or someone who knows the developer tools gets around it. Login and registration return to the strip through `?next=`.
+- **Cleanup needs no secret.** `/api/cleanup` deletes strips whose link has ended. It has no account: the database lets anyone delete those files, and only those, through a policy that applies to delete requests alone. Calling it more often does no harm.
+- **Deleting an account** asks for the password, removes the files through the Storage API, then calls `delete_account()`, which refuses to run while files are left.
 - **Saved frames live in the browser.** `own-frames.ts` keeps a look with its stickers and text, never photos or the caption, in `localStorage` (up to 20). A strip copies the look, so deleting a frame changes no strip. Objects from a frame have ids starting with `frame-`, which lets another frame replace them without touching objects the person added.
 - **Brand files.** `brand/` holds the logo for use elsewhere. The site draws it in `components/logo.tsx` and `app/icon.svg`. Link previews use `public/link-preview.jpg`, which is in Indonesian because the apps that fetch it always get the main language.
 - **Indonesian first, English in Settings.** Components write English and wrap it in `t()`; `src/i18n/id.ts` maps each text to Indonesian. A text without a translation fails the type check. `proxy.ts` reads the `lang` cookie and serves `app/[lang]` behind the same address, so links work in either language.

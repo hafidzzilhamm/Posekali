@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { logIn } from "@/features/auth/actions";
 import { AuthCard, authLink } from "@/features/auth/auth-card";
 import { AuthForm } from "@/features/auth/auth-form";
+import { AccountDeleted } from "@/features/auth/delete-account";
 import { safeNext } from "@/features/auth/safe-next";
 import { getUser } from "@/features/auth/session";
 import { getT, pageMeta } from "@/i18n/server";
@@ -19,6 +20,7 @@ async function LoginForm({ searchParams }: Props) {
   if (await getUser()) redirect(target);
   return (
     <>
+      {problem === "deleted" && <AccountDeleted />}
       {problem === "link" && (
         <p role="alert" className="mb-4 rounded-control bg-danger/10 px-3.5 py-2.5 text-sm text-danger">
           {t("That link has expired or was already used. Log in, or request a new one.")}

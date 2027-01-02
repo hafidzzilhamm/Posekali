@@ -8,6 +8,8 @@ const links: { href: string; name: Message }[] = [
   { href: "/templates", name: "Templates" },
   { href: "/login", name: "Log in" },
   { href: "/settings", name: "Settings" },
+  { href: "/privacy", name: "Privacy" },
+  { href: "/terms", name: "Terms" },
 ];
 
 export async function SiteFooter() {
